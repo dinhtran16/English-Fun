@@ -5,7 +5,7 @@ export type AuthState =
   | { kind: 'offline' } // no server (e.g. npm run dev): local-only mode
   | { kind: 'signed-out' }
   | { kind: 'guest' } // chose to use the app without an account
-  | { kind: 'signed-in'; user: string; lang: LangCode | null }
+  | { kind: 'signed-in'; user: string; lang: LangCode | null; google?: boolean }
 
 async function call(path: string, method: string, body?: unknown) {
   const res = await fetch(`/api/auth/${path}`, {
@@ -23,7 +23,9 @@ export async function checkSession(): Promise<AuthState> {
   try {
     const { res, data, isJson } = await call('me', 'GET')
     if (!isJson) return { kind: 'offline' }
-    if (res.ok) return { kind: 'signed-in', user: data.user, lang: isLang(data.lang) ? data.lang : null }
+    if (res.ok) {
+      return { kind: 'signed-in', user: data.user, lang: isLang(data.lang) ? data.lang : null, google: !!data.google }
+    }
     return res.status === 401 ? { kind: 'signed-out' } : { kind: 'offline' }
   } catch {
     return { kind: 'offline' }
@@ -75,12 +77,36 @@ export async function signOut() {
   }
 }
 
-/** The Turnstile site key when the server asks for a captcha on sign-up, else null. */
-export async function fetchSignupCaptcha(): Promise<string | null> {
+export interface AuthConfig {
+  /** The Turnstile site key when the server asks for a captcha on sign-up, else null. */
+  turnstileSiteKey: string | null
+  /** True when Google sign-in is set up on the server. */
+  google: boolean
+}
+
+export async function fetchAuthConfig(): Promise<AuthConfig> {
   try {
     const { res, data } = await call('config', 'GET')
-    return res.ok && typeof data?.turnstileSiteKey === 'string' ? data.turnstileSiteKey : null
+    if (!res.ok) return { turnstileSiteKey: null, google: false }
+    return {
+      turnstileSiteKey: typeof data?.turnstileSiteKey === 'string' ? data.turnstileSiteKey : null,
+      google: data?.google === true,
+    }
   } catch {
-    return null
+    return { turnstileSiteKey: null, google: false }
   }
+}
+
+/** Where the "Continue with Google" button goes. Signed-in visitors who go there link Google to their account. */
+export const googleSignInUrl = (lang: LangCode | null) =>
+  `/api/auth/google/start${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`
+
+/** Reads and removes the ?auth_error= code the server adds when Google sign-in fails. */
+export function takeAuthError(): string | null {
+  const url = new URL(window.location.href)
+  const code = url.searchParams.get('auth_error')
+  if (!code) return null
+  url.searchParams.delete('auth_error')
+  window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+  return /^[a-z_]{1,40}$/.test(code) ? code : 'generic'
 }

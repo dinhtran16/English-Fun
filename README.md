@@ -56,6 +56,16 @@ App chạy dưới dạng **Worker có static assets**: Worker phục vụ `/api
 - Muốn khóa đăng ký sau khi đã tạo tài khoản cho mình: thêm biến `SIGNUP_ENABLED` = `false` trong Worker → **Settings → Variables and Secrets**.
 - Có thể dùng thử không cần tài khoản; khi đó kho từ chỉ lưu trên máy (💾).
 
+**Đăng nhập bằng Google**
+- Nút **Tiếp tục với Google** ở màn đăng nhập (`worker/google.ts`). Lần đầu đăng nhập sẽ tạo tài khoản mới, tên lấy theo email (ví dụ `dinh.tran`); kho từ dùng chung giữa các thiết bị như tài khoản thường. Tài khoản Google không có mật khẩu.
+- Người đã có tài khoản mật khẩu: đăng nhập như cũ rồi bấm biểu tượng Google cạnh tên mình ở góc trên để liên kết; sau đó vào bằng cách nào cũng được.
+- Cài đặt (làm một lần):
+  1. Vào https://console.cloud.google.com, tạo project (ví dụ "English Fun").
+  2. **APIs & Services → OAuth consent screen** (Google Auth Platform): chọn **External**, điền tên app, email hỗ trợ, thêm domain `englishfun.app`, rồi **Publish app** để ai cũng đăng nhập được (chỉ dùng phạm vi `openid` và `email` nên không cần Google xét duyệt).
+  3. **Credentials → Create credentials → OAuth client ID**, loại **Web application**. Ở **Authorized redirect URIs** thêm `https://englishfun.app/api/auth/google/callback` (thêm cả địa chỉ `*.workers.dev` nếu muốn dùng ở đó).
+  4. Worker → **Settings → Variables and Secrets**: biến thường `GOOGLE_CLIENT_ID` = Client ID, và **Secret** `GOOGLE_CLIENT_SECRET` = Client secret. Chưa có hai giá trị này thì nút Google bị ẩn.
+- `SIGNUP_ENABLED=false` chỉ khoá đăng ký bằng mật khẩu. Muốn khoá cả tạo tài khoản mới qua Google: `GOOGLE_SIGNUP_ENABLED` = `false`. Tối đa 10 tài khoản Google mới mỗi giờ mỗi IP.
+
 **Chống tấn công**
 - Đăng nhập: tối đa 10 lần mỗi phút mỗi IP; tài khoản bị khoá 15 phút sau 10 lần sai mật khẩu. Đăng ký: tối đa 5 tài khoản mỗi giờ mỗi IP.
 - Cloudflare Turnstile (chống bot) ở form đăng ký: tạo widget trong dashboard → **Turnstile → Add widget**, thêm hostname của Worker. Sau đó vào Worker → **Settings → Variables and Secrets**: biến thường `TURNSTILE_SITE_KEY` = site key, và **Secret** `TURNSTILE_SECRET_KEY` = secret key. Chưa có secret thì đăng ký không cần xác minh.

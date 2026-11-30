@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { checkSession, saveLanguage, signOut, type AuthState } from './auth'
-import { ArrowRight, BookOpen, Library, LogIn, LogOut, PenLine } from 'lucide-react'
+import { checkSession, fetchAuthConfig, googleSignInUrl, saveLanguage, signOut, takeAuthError, type AuthState } from './auth'
+import { ArrowRight, BookOpen, Library, LogIn, LogOut, PenLine, X } from 'lucide-react'
 import { AuthScreen } from './components/AuthScreen'
 import { LanguagePicker, LanguageSelect } from './components/LanguagePicker'
-import { LogoMark, TopicIcon } from './components/icons'
+import { GoogleLogo, LogoMark, TopicIcon } from './components/icons'
 import { ReadingView } from './components/ReadingView'
 import { ShareButton } from './components/ShareButton'
 import { VocabView } from './components/VocabView'
@@ -17,6 +17,9 @@ import { useVocab, type SyncStatus } from './storage'
 import type { Level, PracticeSettings, Skill, Topic } from './types'
 
 const LEVEL_KEY = 'english-fun:level'
+
+/** Set by the server when Google sign-in fails (read once, then removed from the address bar). */
+const initialAuthError = takeAuthError()
 const LEVELS: Level[] = ['A2', 'B1', 'B2', 'C1']
 
 function readLevel(): Level {
@@ -78,7 +81,7 @@ export default function App() {
    * After signing in, the language saved on the account wins. Accounts from before the app
    * had other languages have none saved: they keep Vietnamese (or the language chosen here).
    */
-  const signedIn = (u: string, accountLang: LangCode | null) => {
+  const signedIn = (u: string, accountLang: LangCode | null, google = false) => {
     if (accountLang) {
       if (accountLang !== lang) setLang(accountLang)
     } else {
@@ -86,8 +89,16 @@ export default function App() {
       if (!lang) setLang(l)
       saveLanguage(l)
     }
-    setAuth({ kind: 'signed-in', user: u, lang: accountLang })
+    setAuth({ kind: 'signed-in', user: u, lang: accountLang, google })
   }
+
+  // Signed-in users without Google get a button to link it, when the server has Google sign-in.
+  const [authError, setAuthError] = useState(initialAuthError)
+  const [canLinkGoogle, setCanLinkGoogle] = useState(false)
+  const needsGoogleLink = auth.kind === 'signed-in' && !auth.google
+  useEffect(() => {
+    if (needsGoogleLink) fetchAuthConfig().then((c) => setCanLinkGoogle(c.google))
+  }, [needsGoogleLink])
 
   /** A new language restarts the exercise, since its translation is in the old language. */
   const changeLanguage = (l: LangCode) => {
@@ -113,7 +124,7 @@ export default function App() {
 
   useEffect(() => {
     checkSession().then((a) => {
-      if (a.kind === 'signed-in') signedIn(a.user, a.lang)
+      if (a.kind === 'signed-in') signedIn(a.user, a.lang, a.google)
       else setAuth(a.kind === 'signed-out' && entry.current?.guest ? { kind: 'guest' } : a)
     })
     // Runs once on start; signedIn only reads the language chosen so far.
@@ -153,7 +164,11 @@ export default function App() {
   if (auth.kind === 'signed-out') {
     return (
       <div className="app auth-wrap">
-        <AuthScreen onSignedIn={signedIn} onGuest={() => setAuth({ kind: 'guest' })} />
+        <AuthScreen
+          onSignedIn={signedIn}
+          onGuest={() => setAuth({ kind: 'guest' })}
+          initialError={authError}
+        />
       </div>
     )
   }
@@ -209,6 +224,11 @@ export default function App() {
                   {user.slice(0, 1)}
                 </span>
                 <span className="user-name">{user}</span>
+                {needsGoogleLink && canLinkGoogle && (
+                  <a className="icon-link" href={googleSignInUrl(lang)} title={t.auth.linkGoogle} aria-label={t.auth.linkGoogle}>
+                    <GoogleLogo size={15} />
+                  </a>
+                )}
                 <button className="icon" onClick={logout} title={t.nav.signOut} aria-label={t.nav.signOut}>
                   <LogOut size={16} />
                 </button>
@@ -224,6 +244,14 @@ export default function App() {
       </header>
 
       <main className="container">
+        {authError && (
+          <p className="error notice-error" role="alert">
+            {t.auth.errors[authError] ?? t.auth.generic}
+            <button className="icon" onClick={() => setAuthError(null)} aria-label="OK">
+              <X size={15} />
+            </button>
+          </p>
+        )}
         {screen.name === 'home' && (
           <section className="main home">
             <div className="page-head">
