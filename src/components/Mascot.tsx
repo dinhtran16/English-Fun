@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react'
+import { MASCOT_SRC, celebrate, onCelebrate } from '../mascot'
+import { toneClass } from '../topicIcons'
+
+/** <model-viewer> (with three.js) is loaded only when a mascot is first shown, so the app starts as fast as before. */
+let viewerReady: Promise<unknown> | null = null
+const loadViewer = () => (viewerReady ??= import('@google/model-viewer'))
+
+interface ModelViewerElement extends HTMLElement {
+  model?: { materials: { name: string; pbrMetallicRoughness: { setBaseColorFactor(c: string): void } }[] }
+  availableAnimations: string[]
+  animationName: string
+  play(options?: { repetitions?: number }): void
+  loaded: boolean
+}
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+interface Props {
+  /** Topic whose accent color the mascot wears; none uses the app's accent. */
+  topicId?: string | null
+  /** "hero" can be turned with the mouse or finger; "corner" is a small, non-interactive companion. */
+  variant: 'hero' | 'corner'
+  label: string
+}
+
+export function Mascot({ topicId, variant, label }: Props) {
+  const wrap = useRef<HTMLDivElement>(null)
+  const viewer = useRef<ModelViewerElement>(null)
+  const [ready, setReady] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [hopping, setHopping] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    loadViewer().then(
+      () => alive && setReady(true),
+      () => {}, // No mascot is better than a broken screen.
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  // Wear the topic's color (read from CSS so it follows light/dark mode).
+  useEffect(() => {
+    const el = viewer.current
+    if (!el || !loaded || !wrap.current) return
+    const paint = () => {
+      const style = getComputedStyle(wrap.current!)
+      const color = (style.getPropertyValue('--tone') || style.getPropertyValue('--accent')).trim()
+      if (!color) return
+      for (const m of el.model?.materials ?? []) {
+        if (m.name === 'Accent') m.pbrMetallicRoughness.setBaseColorFactor(color)
+      }
+    }
+    paint()
+    const dark = window.matchMedia('(prefers-color-scheme: dark)')
+    dark.addEventListener('change', paint)
+    return () => dark.removeEventListener('change', paint)
+  }, [loaded, topicId])
+
+  // Celebrate: play the model's "Hop" animation once, or a CSS hop for models without one.
+  useEffect(() => {
+    const hop = () => {
+      if (reducedMotion()) return
+      const el = viewer.current
+      if (el?.loaded && el.availableAnimations.includes('Hop')) {
+        el.animationName = 'Hop'
+        el.play({ repetitions: 1 })
+      } else {
+        setHopping(false)
+        requestAnimationFrame(() => setHopping(true))
+      }
+    }
+    return onCelebrate(hop)
+  }, [])
+
+  // A new topic gets a little hop too.
+  const firstTopic = useRef(topicId)
+  useEffect(() => {
+    if (topicId && topicId !== firstTopic.current) {
+      firstTopic.current = topicId
+      celebrate()
+    }
+  }, [topicId])
+
+  useEffect(() => {
+    const el = viewer.current
+    if (!el) return
+    const onLoad = () => {
+      setLoaded(true)
+      if (!reducedMotion() && el.availableAnimations.includes('Idle')) {
+        el.animationName = 'Idle'
+        el.play()
+      }
+    }
+    // After the one-off "Hop", go back to idling.
+    const onFinished = () => {
+      if (el.availableAnimations.includes('Idle')) {
+        el.animationName = 'Idle'
+        el.play()
+      }
+    }
+    el.addEventListener('load', onLoad)
+    el.addEventListener('finished', onFinished)
+    return () => {
+      el.removeEventListener('load', onLoad)
+      el.removeEventListener('finished', onFinished)
+    }
+  }, [ready])
+
+  const interactive = variant === 'hero'
+  return (
+    <div
+      ref={wrap}
+      className={`mascot mascot-${variant} ${topicId ? toneClass(topicId) : ''} ${loaded ? 'is-loaded' : ''} ${hopping ? 'hop' : ''}`}
+      onAnimationEnd={() => setHopping(false)}
+      aria-hidden={interactive ? undefined : true}
+    >
+      {ready && (
+        <model-viewer
+          ref={viewer}
+          src={MASCOT_SRC}
+          alt={label}
+          camera-controls={interactive ? '' : undefined}
+          disable-zoom=""
+          disable-pan=""
+          interaction-prompt="none"
+          touch-action="pan-y"
+          camera-orbit="20deg 80deg auto"
+          shadow-intensity="0.6"
+          shadow-softness="1"
+          exposure="1.05"
+          tabIndex={interactive ? 0 : -1}
+        />
+      )}
+    </div>
+  )
+}

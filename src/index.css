@@ -445,3 +445,34 @@ button.flashcard.flipped:hover:not(:disabled) { background: var(--accent-soft); 
 .notice-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
 .icon-link { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius-sm); }
 .icon-link:hover { background: var(--surface-2); }
+
+/* 3D mascot (components/Mascot.tsx) */
+.home-hero {
+  align-items: center; flex-wrap: nowrap; padding: 20px 8px 20px 24px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--accent)) 22%, var(--border));
+  background:
+    radial-gradient(circle at 85% 50%, color-mix(in srgb, var(--tone, var(--accent)) 22%, transparent), transparent 60%),
+    color-mix(in srgb, var(--tone, var(--accent)) 6%, var(--surface));
+  transition: background 0.4s, border-color 0.4s;
+}
+.home-hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.home-hero-text button { margin-top: 10px; }
+.mascot { flex: none; opacity: 0; transition: opacity 0.5s; }
+.mascot.is-loaded { opacity: 1; }
+.mascot model-viewer { width: 100%; height: 100%; --poster-color: transparent; --progress-bar-height: 0; background: transparent; }
+.mascot model-viewer:focus-visible { outline: 2px solid var(--tone, var(--accent)); outline-offset: 2px; border-radius: 12px; }
+.mascot-hero { width: 200px; height: 190px; margin: -12px 0; cursor: grab; }
+.mascot-corner { position: fixed; right: 16px; bottom: 12px; width: 110px; height: 110px; pointer-events: none; z-index: 5; }
+.mascot.hop { animation: mascot-hop 0.7s ease-out; }
+@keyframes mascot-hop {
+  0%, 100% { transform: translateY(0); }
+  20% { transform: translateY(4px) scale(1.05, 0.95); }
+  50% { transform: translateY(-22px); }
+  75% { transform: translateY(2px) scale(1.03, 0.97); }
+}
+@media (max-width: 1240px) { .mascot-corner { display: none; } }
+@media (max-width: 600px) {
+  .home-hero { padding: 14px 0 14px 16px; }
+  .mascot-hero { width: 130px; height: 130px; margin: -8px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .mascot, .home-hero { transition: none; } .mascot.hop { animation: none; } }

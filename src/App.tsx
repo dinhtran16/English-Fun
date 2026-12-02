@@ -3,6 +3,8 @@ import { checkSession, fetchAuthConfig, googleSignInUrl, saveLanguage, signOut, 
 import { ArrowRight, BookOpen, Library, LogIn, LogOut, PenLine, X } from 'lucide-react'
 import { AuthScreen } from './components/AuthScreen'
 import { LanguagePicker, LanguageSelect } from './components/LanguagePicker'
+import { Mascot } from './components/Mascot'
+import { celebrate } from './mascot'
 import { GoogleLogo, LogoMark, TopicIcon } from './components/icons'
 import { ReadingView } from './components/ReadingView'
 import { ShareButton } from './components/ShareButton'
@@ -118,6 +120,16 @@ export default function App() {
       // ignore
     }
   }
+
+  // The mascot cheers whenever a word is added to the bank.
+  const wordCount = vocab.words.length
+  const lastCount = useRef(wordCount)
+  useEffect(() => {
+    const added = wordCount - lastCount.current
+    // A whole bank arriving from the server is not a new word.
+    if (added > 0 && added <= 3 && vocab.status !== 'loading') celebrate()
+    lastCount.current = wordCount
+  }, [wordCount, vocab.status])
 
   const entry = useRef<EntryLink | null>(null)
   if (entry.current === null) entry.current = readEntryLink()
@@ -254,16 +266,17 @@ export default function App() {
         )}
         {screen.name === 'home' && (
           <section className="main home">
-            <div className="page-head">
-              <div>
+            <div className={`page-head home-hero ${topic ? toneClass(topic.id) : ''}`}>
+              <div className="home-hero-text">
                 <h1>{user ? t.home.greeting(user) : t.home.title}</h1>
                 <p>{vocab.words.length > 0 ? t.home.bankSummary(vocab.words.length, toReview) : t.home.empty}</p>
+                {toReview > 0 && (
+                  <button onClick={() => setScreen({ name: 'vocab' })}>
+                    <Library size={16} /> {t.home.reviewButton(toReview)}
+                  </button>
+                )}
               </div>
-              {toReview > 0 && (
-                <button onClick={() => setScreen({ name: 'vocab' })}>
-                  <Library size={16} /> {t.home.reviewButton(toReview)}
-                </button>
-              )}
+              <Mascot variant="hero" topicId={topic?.id} label="English Fun mascot: a little owl reading a book" />
             </div>
 
             <div className="section">
@@ -348,6 +361,9 @@ export default function App() {
 
         {screen.name === 'vocab' && <VocabView vocab={vocab} />}
       </main>
+      {screen.name !== 'home' && (
+        <Mascot variant="corner" topicId={screen.name === 'practice' ? session?.topic.id : null} label="" />
+      )}
     </div>
   )
 }

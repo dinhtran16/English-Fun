@@ -10,7 +10,7 @@
     // Unknown paths get dist/404.html with a real 404 status (good for search engines).
     "not_found_handling": "404-page",
     // The Worker fills in the site address on pages, robots.txt and sitemap.xml; built JS/CSS/images skip it.
-    "run_worker_first": ["/*", "!/assets/*", "!/img/*", "!/site.css"]
+    "run_worker_first": ["/*", "!/assets/*", "!/img/*", "!/models/*", "!/site.css"]
   },
   // The site's main address, used in canonical links, Open Graph and the sitemap (see worker/site.ts).
   "vars": {
