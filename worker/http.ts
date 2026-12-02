@@ -18,6 +18,14 @@ export interface Env {
   TURNSTILE_SITE_KEY?: string
   TURNSTILE_SECRET_KEY?: string
   TURNSTILE_VERIFY_URL?: string
+  /** Google sign-in: OAuth client ID (variable) and client secret (secret). Without both, the Google button is hidden. */
+  GOOGLE_CLIENT_ID?: string
+  GOOGLE_CLIENT_SECRET?: string
+  /** "false" stops new accounts from Google sign-in (Google users who already have an account can still sign in). */
+  GOOGLE_SIGNUP_ENABLED?: string
+  /** Overrides for testing. */
+  GOOGLE_AUTH_URL?: string
+  GOOGLE_TOKEN_URL?: string
   /** The site's main address, e.g. https://hoctienganh.app. Used in canonical links and the sitemap; defaults to the address in use. */
   SITE_URL?: string
 }
@@ -79,6 +87,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS user_settings (
     username TEXT PRIMARY KEY,
     lang TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS google_accounts (
+    sub TEXT PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    email TEXT,
+    created_at INTEGER NOT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS rate_limits (
     key TEXT PRIMARY KEY,

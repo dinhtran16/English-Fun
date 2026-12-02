@@ -1,29 +1,37 @@
 import { useEffect, useState } from 'react'
-import { authenticate, AuthError, fetchSignupCaptcha } from '../auth'
+import { authenticate, AuthError, fetchAuthConfig, googleSignInUrl } from '../auth'
 import { useI18n, type LangCode } from '../i18n'
-import { LogoMark } from './icons'
+import { GoogleLogo, LogoMark } from './icons'
 import { LanguageSelect } from './LanguagePicker'
 import { Turnstile } from './Turnstile'
 
 interface Props {
   onSignedIn: (user: string, lang: LangCode | null) => void
   onGuest: () => void
+  /** Error code from a failed Google sign-in, shown once. */
+  initialError?: string | null
 }
 
-export function AuthScreen({ onSignedIn, onGuest }: Props) {
+export function AuthScreen({ onSignedIn, onGuest, initialError }: Props) {
   const { lang, t } = useI18n()
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() =>
+    initialError ? (t.auth.errors[initialError] ?? t.auth.generic) : '',
+  )
   const [busy, setBusy] = useState(false)
   const [siteKey, setSiteKey] = useState<string | null>(null)
+  const [google, setGoogle] = useState(false)
   const [captcha, setCaptcha] = useState('')
   const [captchaRound, setCaptchaRound] = useState(0)
 
   useEffect(() => {
-    fetchSignupCaptcha().then(setSiteKey)
+    fetchAuthConfig().then((c) => {
+      setSiteKey(c.turnstileSiteKey)
+      setGoogle(c.google)
+    })
   }, [])
 
   const needsCaptcha = mode === 'signup' && !!siteKey
@@ -72,6 +80,14 @@ export function AuthScreen({ onSignedIn, onGuest }: Props) {
       </div>
       <form className="card auth-form" onSubmit={submit}>
         <h2>{mode === 'signin' ? t.auth.signIn : t.auth.signUp}</h2>
+        {google && (
+          <>
+            <a className="google-button" href={googleSignInUrl(lang)}>
+              <GoogleLogo /> {t.auth.google}
+            </a>
+            <div className="divider">{t.auth.or}</div>
+          </>
+        )}
         <label className="field">
           {t.auth.username}
           <input

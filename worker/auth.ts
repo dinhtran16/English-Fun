@@ -6,7 +6,8 @@
  *   POST /api/auth/signout                          -> clears the session
  *   GET  /api/auth/me                               -> { user, lang } or 401
  *   POST /api/auth/settings { lang }                -> saves the learner's language
- *   GET  /api/auth/config                           -> { turnstileSiteKey } for the sign-up form
+ *   GET  /api/auth/config                           -> { turnstileSiteKey, google } for the sign-in screen
+ *   GET  /api/auth/google/start, /api/auth/google/callback -> Google sign-in (see google.ts)
  *
  * Passwords are hashed with PBKDF2-SHA256 and a per-user salt. Sessions are random
  * tokens kept in an HttpOnly cookie; only their SHA-256 hash is stored in D1.
@@ -15,6 +16,7 @@
  * 15 minutes after 10 wrong passwords, and sign-up asks for a Turnstile check when configured.
  */
 import { isLang } from '../src/i18n/languages'
+import { googleConfigured, handleGoogle, hasGoogle } from './google'
 import { clientIp, ensureSchema, hit, json, peek, tooMany, type Env } from './http'
 
 export const COOKIE = 'ef_session'
@@ -34,11 +36,11 @@ function toHex(buf: ArrayBuffer | Uint8Array): string {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-function randomHex(bytes: number): string {
+export function randomHex(bytes: number): string {
   return toHex(crypto.getRandomValues(new Uint8Array(bytes)))
 }
 
-async function sha256(text: string): Promise<string> {
+export async function sha256(text: string): Promise<string> {
   return toHex(await crypto.subtle.digest('SHA-256', enc.encode(text)))
 }
 
@@ -82,7 +84,7 @@ async function userLang(env: Env, username: string): Promise<string | null> {
   return row?.lang ?? null
 }
 
-async function saveLang(env: Env, username: string, lang: string) {
+export async function saveLang(env: Env, username: string, lang: string) {
   await env.DB.prepare(
     'INSERT INTO user_settings (username, lang) VALUES (?, ?) ON CONFLICT (username) DO UPDATE SET lang = excluded.lang',
   )
@@ -90,7 +92,8 @@ async function saveLang(env: Env, username: string, lang: string) {
     .run()
 }
 
-async function startSession(request: Request, env: Env, username: string): Promise<Response> {
+/** Stores a new session for `username` and returns the Set-Cookie value that carries it. */
+export async function createSession(request: Request, env: Env, username: string): Promise<string> {
   const token = randomHex(32)
   const maxAge = SESSION_DAYS * 24 * 3600
   await env.DB.prepare('INSERT INTO sessions (token_hash, username, expires_at) VALUES (?, ?, ?)')
@@ -98,8 +101,13 @@ async function startSession(request: Request, env: Env, username: string): Promi
     .run()
   // Opportunistic cleanup of expired sessions.
   await env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(Date.now()).run()
+  return sessionCookie(request, token, maxAge)
+}
+
+async function startSession(request: Request, env: Env, username: string): Promise<Response> {
+  const cookie = await createSession(request, env, username)
   const lang = await userLang(env, username)
-  return json({ user: username, lang }, 200, { 'set-cookie': sessionCookie(request, token, maxAge) })
+  return json({ user: username, lang }, 200, { 'set-cookie': cookie })
 }
 
 /** Returns the signed-in username, or null. */
@@ -208,11 +216,16 @@ async function signout(request: Request, env: Env): Promise<Response> {
 export async function handleAuth(request: Request, env: Env, action: string): Promise<Response> {
   if (action === 'me' && request.method === 'GET') {
     const user = await currentUser(request, env)
-    return user ? json({ user, lang: await userLang(env, user) }) : json({ error: 'not_signed_in' }, 401)
+    if (!user) return json({ error: 'not_signed_in' }, 401)
+    return json({ user, lang: await userLang(env, user), google: await hasGoogle(env, user) })
   }
   if (action === 'config' && request.method === 'GET') {
-    return json({ turnstileSiteKey: env.TURNSTILE_SECRET_KEY ? (env.TURNSTILE_SITE_KEY ?? null) : null })
+    return json({
+      turnstileSiteKey: env.TURNSTILE_SECRET_KEY ? (env.TURNSTILE_SITE_KEY ?? null) : null,
+      google: googleConfigured(env),
+    })
   }
+  if (action.startsWith('google/')) return handleGoogle(request, env, action.slice('google/'.length))
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
   if (action === 'signup') return signup(request, env)
   if (action === 'signin') return signin(request, env)
