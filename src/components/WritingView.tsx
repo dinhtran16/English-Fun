@@ -1,5 +1,6 @@
 import { Check, Loader2, RefreshCw, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { celebrate } from '../mascot'
 import { AiUnavailable, fallbackNotice, generatePassage, gradeTranslation, type Feedback } from '../ai'
 import { buildExercise, containsWord, overlapScore, pickTargets, type WritingExercise } from '../exercise'
 import { useI18n, useTranslationOf, type Messages } from '../i18n'
@@ -97,6 +98,7 @@ export function WritingView({ topic, vocab, settings }: Props) {
     try {
       const answer = ownSentences.trim() ? `${translation}\n\n${ownSentences}` : translation
       setFeedback(await gradeTranslation(passage, source, answer, targets, settings.lang))
+      celebrate()
     } catch (err) {
       setGradeError((err instanceof AiUnavailable && t.aiErrors[err.code]) || t.writing.gradeFailed)
     } finally {

@@ -1,5 +1,6 @@
 import { ArrowRight, Check, RefreshCw, RotateCcw, Volume2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { celebrate } from '../mascot'
 import { speak } from '../dictionary'
 import { useI18n } from '../i18n'
 import { checkEnglish, checkMeaning, type ReviewMode, type Verdict } from '../review'
@@ -23,6 +24,7 @@ export function ReviewSession({ mode, words, onResult, onExit, onRetry }: Props)
 
   const record = (right: boolean) => {
     onResult(card.word, right)
+    if (i + 1 >= words.length) celebrate()
     setResults((r) => ({ ...r, [card.word]: right }))
     setI((x) => x + 1)
   }
