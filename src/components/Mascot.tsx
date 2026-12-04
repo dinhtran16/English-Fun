@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MASCOT_SRC, celebrate, onCelebrate } from '../mascot'
+import { mascotSrc, onCelebrate } from '../mascot'
 import { toneClass } from '../topicIcons'
 
 /** <model-viewer> (with three.js) is loaded only when a mascot is first shown, so the app starts as fast as before. */
@@ -28,7 +28,9 @@ export function Mascot({ topicId, variant, label }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const viewer = useRef<ModelViewerElement>(null)
   const [ready, setReady] = useState(false)
-  const [loaded, setLoaded] = useState(false)
+  /** Counts model loads: a new topic loads a new model, which needs its color again. */
+  const [loads, setLoads] = useState(0)
+  const loaded = loads > 0
   const [hopping, setHopping] = useState(false)
 
   useEffect(() => {
@@ -45,7 +47,7 @@ export function Mascot({ topicId, variant, label }: Props) {
   // Wear the topic's color (read from CSS so it follows light/dark mode).
   useEffect(() => {
     const el = viewer.current
-    if (!el || !loaded || !wrap.current) return
+    if (!el || loads === 0 || !wrap.current) return
     const paint = () => {
       const style = getComputedStyle(wrap.current!)
       const color = (style.getPropertyValue('--tone') || style.getPropertyValue('--accent')).trim()
@@ -58,9 +60,10 @@ export function Mascot({ topicId, variant, label }: Props) {
     const dark = window.matchMedia('(prefers-color-scheme: dark)')
     dark.addEventListener('change', paint)
     return () => dark.removeEventListener('change', paint)
-  }, [loaded, topicId])
+  }, [loads, topicId])
 
   // Celebrate: play the model's "Hop" animation once, or a CSS hop for models without one.
+  const hopRef = useRef(() => {})
   useEffect(() => {
     const hop = () => {
       if (reducedMotion()) return
@@ -73,15 +76,17 @@ export function Mascot({ topicId, variant, label }: Props) {
         requestAnimationFrame(() => setHopping(true))
       }
     }
+    hopRef.current = hop
     return onCelebrate(hop)
   }, [])
 
-  // A new topic gets a little hop too.
-  const firstTopic = useRef(topicId)
+  // A new topic gets a little hop too, once its model has loaded.
+  const shownTopic = useRef(topicId)
+  const hopOnLoad = useRef(false)
   useEffect(() => {
-    if (topicId && topicId !== firstTopic.current) {
-      firstTopic.current = topicId
-      celebrate()
+    if (topicId !== shownTopic.current) {
+      shownTopic.current = topicId
+      if (topicId) hopOnLoad.current = true
     }
   }, [topicId])
 
@@ -89,8 +94,11 @@ export function Mascot({ topicId, variant, label }: Props) {
     const el = viewer.current
     if (!el) return
     const onLoad = () => {
-      setLoaded(true)
-      if (!reducedMotion() && el.availableAnimations.includes('Idle')) {
+      setLoads((n) => n + 1)
+      if (hopOnLoad.current) {
+        hopOnLoad.current = false
+        hopRef.current()
+      } else if (!reducedMotion() && el.availableAnimations.includes('Idle')) {
         el.animationName = 'Idle'
         el.play()
       }
@@ -118,17 +126,22 @@ export function Mascot({ topicId, variant, label }: Props) {
       onAnimationEnd={() => setHopping(false)}
       aria-hidden={interactive ? undefined : true}
     >
+      {/* A fixed camera keeps the owl the same size whatever item it holds. */}
       {ready && (
         <model-viewer
           ref={viewer}
-          src={MASCOT_SRC}
+          src={mascotSrc(topicId)}
           alt={label}
           camera-controls={interactive ? '' : undefined}
           disable-zoom=""
           disable-pan=""
           interaction-prompt="none"
           touch-action="pan-y"
-          camera-orbit="20deg 80deg auto"
+          camera-target="0m 0.1m 0m"
+          camera-orbit="20deg 80deg 6.2m"
+          field-of-view="30deg"
+          min-camera-orbit="auto auto 6.2m"
+          max-camera-orbit="auto auto 6.2m"
           shadow-intensity="0.6"
           shadow-softness="1"
           exposure="1.05"
