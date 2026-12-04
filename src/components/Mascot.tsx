@@ -47,7 +47,7 @@ export function Mascot({ topicId, variant, label }: Props) {
   // Wear the topic's color (read from CSS so it follows light/dark mode).
   useEffect(() => {
     const el = viewer.current
-    if (!el || !loaded || !wrap.current) return
+    if (!el || loads === 0 || !wrap.current) return
     const paint = () => {
       const style = getComputedStyle(wrap.current!)
       const color = (style.getPropertyValue('--tone') || style.getPropertyValue('--accent')).trim()
