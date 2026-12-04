@@ -5,9 +5,11 @@ import { randomPassage } from '../data/passages'
 import { useDraft } from '../persist'
 import { speak } from '../dictionary'
 import { useI18n, useTranslationOf } from '../i18n'
+import { isNewWordToken } from '../exercise'
 import type { VocabStore } from '../storage'
 import type { Passage, PracticeSettings, Topic } from '../types'
 import { TopicIcon } from './icons'
+import { NewWords } from './NewWords'
 import { PassageText } from './PassageText'
 import { usePendingWords } from './usePendingWords'
 import { WordPanel } from './WordPanel'
@@ -35,6 +37,8 @@ export function ReadingView({ topic, vocab, settings }: Props) {
   const [showRef, setShowRef] = useDraft('reading:showRef', false)
   const started = useRef(passage !== null)
   const { pending, setPending, addPending } = usePendingWords(`${topic.id}:reading`)
+  // Sent so the AI picks new words the learner doesn't have yet.
+  const bank = vocab.words
 
   const load = useCallback(
     async (excludeId?: string) => {
@@ -47,31 +51,33 @@ export function ReadingView({ topic, vocab, settings }: Props) {
       }
       setPassage(null)
       try {
-        setPassage(await generatePassage(topic, 'reading', settings.level, settings.lang))
+        setPassage(await generatePassage(topic, 'reading', settings.level, settings.lang, [], bank))
       } catch (err) {
         setNotice(fallbackNotice(t, err))
         setPassage(builtin(topic.id, excludeId))
       }
     },
-    [settings.aiEnabled, settings.level, settings.lang, topic, t, setPassage, setShowRef, setTranslation],
+    [settings.aiEnabled, settings.level, settings.lang, topic, t, bank, setPassage, setShowRef, setTranslation],
   )
 
   // Generate the first passage once, unless one was restored from a draft.
   useEffect(() => {
     if (started.current) return
     started.current = true
-    generatePassage(topic, 'reading', settings.level, settings.lang)
+    generatePassage(topic, 'reading', settings.level, settings.lang, [], bank)
       .then(setPassage)
       .catch((err) => {
         setNotice(fallbackNotice(t, err))
         setPassage(builtin(topic.id))
       })
-  }, [settings.level, settings.lang, topic, t, setPassage])
+  }, [settings.level, settings.lang, topic, t, bank, setPassage])
 
   const topicName = t.topics[topic.id] ?? topic.name
   if (!passage) {
     return <LoadingPassage text={t.reading.loading(topicName, settings.level)} />
   }
+
+  const newWords = passage.newWords ?? []
 
   return (
     <div className="split">
@@ -96,15 +102,34 @@ export function ReadingView({ topic, vocab, settings }: Props) {
         {notice && <div className="callout warn">{notice}</div>}
 
         <div className="card">
-          <PassageText text={passage.en} isKnown={vocab.has} onPick={addPending} />
+          <PassageText
+            text={passage.en}
+            isKnown={vocab.has}
+            isNew={(w) => newWords.some((n) => isNewWordToken(w, n))}
+            onPick={addPending}
+          />
         </div>
         <div className="legend">
           <span>
             <span className="sw" />
             {t.reading.legendKnown}
           </span>
+          {newWords.length > 0 && (
+            <span>
+              <span className="sw-fresh" />
+              {t.newWords.title}
+            </span>
+          )}
           <span>{t.reading.legendHint}</span>
         </div>
+
+        <NewWords
+          words={newWords}
+          mode="reading"
+          isSaved={vocab.has}
+          isPending={(w) => pending.some((p) => p.word === w)}
+          onAdd={addPending}
+        />
 
         <div className="toolbar">
           <label className="toggle">

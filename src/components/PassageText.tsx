@@ -5,11 +5,13 @@ interface Props {
   text: string
   isKnown: (word: string) => boolean
   isTarget?: (word: string) => boolean
+  /** New words the AI added; highlighted so the learner notices and saves them. */
+  isNew?: (word: string) => boolean
   onPick: (word: string) => void
 }
 
 /** Renders a passage where each word can be dragged to the word panel, or tapped to add it. */
-export function PassageText({ text, isKnown, isTarget, onPick }: Props) {
+export function PassageText({ text, isKnown, isTarget, isNew, onPick }: Props) {
   const { t } = useI18n()
   const tokens = text.split(/(\s+)/)
   return (
@@ -20,6 +22,7 @@ export function PassageText({ text, isKnown, isTarget, onPick }: Props) {
         const cls = ['word']
         if (isTarget?.(word)) cls.push('target')
         else if (isKnown(word)) cls.push('known')
+        else if (isNew?.(word)) cls.push('fresh')
         return (
           <span
             key={i}

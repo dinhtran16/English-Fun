@@ -53,6 +53,13 @@ const pt: Messages = {
     more: 'Mais',
   },
   practice: { aiBadge: 'IA', builtinBadge: 'Pronto', aiFailed: 'A IA teve um problema.', usingBuiltin: 'Usando um texto pronto.' },
+  newWords: {
+    title: 'Palavras novas neste texto',
+    hintReading: 'Destacadas no texto. Adicione à sua lista as que quiser aprender.',
+    hintWriting: 'Úteis para traduzir. Adicione à sua lista as que quiser aprender.',
+    add: 'Adicionar',
+    added: 'Adicionada',
+  },
   reading: {
     name: 'Leitura',
     loading: (topic, level) => `Criando um texto novo sobre ${topic.toLowerCase()} · nível ${level}`,

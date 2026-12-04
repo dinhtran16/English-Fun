@@ -1,5 +1,5 @@
 import { passagesFor } from './data/passages'
-import type { Passage, VocabWord } from './types'
+import type { NewWord, Passage, VocabWord } from './types'
 
 export interface WritingExercise {
   passage: Passage
@@ -7,7 +7,8 @@ export interface WritingExercise {
   targets: VocabWord[]
 }
 
-const MAX_TARGETS = 5
+/** Few enough bank words that the passage still reads naturally; the AI adds 2-3 new words too. */
+const MAX_TARGETS = 3
 
 /** True if `text` contains `word` or a simple inflection of it (plural, -ed, -ing...). */
 export function containsWord(text: string, word: string): boolean {
@@ -15,6 +16,11 @@ export function containsWord(text: string, word: string): boolean {
   const stem = word.replace(/(e|y)$/, '')
   const re = new RegExp(`\\b${escape(stem)}[a-z]{0,4}\\b`, 'i')
   return re.test(text)
+}
+
+/** True if a passage token (already normalized) is one of the AI's new words. */
+export function isNewWordToken(token: string, w: NewWord): boolean {
+  return token === w.word || token === w.form || containsWord(token, w.word)
 }
 
 function escape(s: string) {
@@ -37,7 +43,7 @@ function rankWords(words: VocabWord[]): VocabWord[] {
   )
 }
 
-/** Up to five words to practise: words already in `preferred` first, then same topic, then the rest. */
+/** Up to three words to practise: words already in `preferred` first, then same topic, then the rest. */
 export function pickTargets(
   bank: VocabWord[],
   topicId: string,
@@ -51,7 +57,7 @@ export function pickTargets(
 
 /**
  * Builds a writing exercise for a topic: picks the passage that reuses the most
- * words from the learner's bank, then chooses up to five target words to practise.
+ * words from the learner's bank, then chooses up to three target words to practise.
  */
 export function buildExercise(
   topicId: string,

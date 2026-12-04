@@ -273,6 +273,12 @@ main.container { padding-top: 28px; padding-bottom: 64px; }
 .chip b { color: var(--text); }
 .chip.used { background: var(--good-soft); border-color: color-mix(in srgb, var(--good) 40%, transparent); color: var(--good); }
 .chip.used b { color: var(--good); }
+.word.fresh { background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
+.legend .sw-fresh, .new-words .sw-fresh { display: inline-block; width: 14px; height: 10px; border-radius: 3px; background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); vertical-align: middle; margin-right: 5px; }
+.new-words { padding: 12px 16px; margin-top: 12px; }
+button.chip.fresh { cursor: pointer; font: inherit; font-size: 0.88rem; box-shadow: none; }
+button.chip.fresh:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); }
+button.chip.fresh:disabled { cursor: default; opacity: 1; }
 .result { margin-top: 24px; display: grid; gap: 14px; }
 
 /* Side panel */

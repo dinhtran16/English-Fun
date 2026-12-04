@@ -53,6 +53,13 @@ const id: Messages = {
     more: 'Lainnya',
   },
   practice: { aiBadge: 'AI', builtinBadge: 'Bawaan', aiFailed: 'AI mengalami masalah.', usingBuiltin: 'Memakai bacaan bawaan.' },
+  newWords: {
+    title: 'Kata baru di teks ini',
+    hintReading: 'Ditandai di teks. Tambahkan kata yang ingin kamu pelajari ke daftarmu.',
+    hintWriting: 'Berguna saat menerjemahkan. Tambahkan kata yang ingin kamu pelajari ke daftarmu.',
+    add: 'Tambah',
+    added: 'Ditambahkan',
+  },
   reading: {
     name: 'Membaca',
     loading: (topic, level) => `Membuat bacaan baru tentang ${topic.toLowerCase()} · tingkat ${level}`,

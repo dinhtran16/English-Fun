@@ -53,6 +53,13 @@ const hi: Messages = {
     more: 'और',
   },
   practice: { aiBadge: 'AI', builtinBadge: 'पहले से मौजूद', aiFailed: 'AI में कोई समस्या आई।', usingBuiltin: 'पहले से मौजूद अनुच्छेद इस्तेमाल हो रहा है।' },
+  newWords: {
+    title: 'इस पाठ के नए शब्द',
+    hintReading: 'पाठ में हाइलाइट किए गए हैं। जो शब्द सीखना चाहें, उन्हें शब्द-भंडार में जोड़ें।',
+    hintWriting: 'अनुवाद में मदद के लिए। जो शब्द सीखना चाहें, उन्हें शब्द-भंडार में जोड़ें।',
+    add: 'जोड़ें',
+    added: 'जोड़ा गया',
+  },
   reading: {
     name: 'पढ़ना',
     loading: (topic, level) => `"${topic}" पर नया अनुच्छेद बन रहा है · स्तर ${level}`,
