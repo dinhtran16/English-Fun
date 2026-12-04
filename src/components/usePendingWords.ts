@@ -44,14 +44,15 @@ export function usePendingWords(scope: string) {
     [scope, setStored],
   )
 
-  const addPending = (raw: string) => {
+  /** `meaning` pre-fills the meaning (e.g. from the AI); the dictionary lookup still runs. */
+  const addPending = (raw: string, meaning = '') => {
     const word = normalizeWord(raw)
     if (!word) return
     setPending((prev) => {
       const found = prev.find((p) => p.word === word)
       // A word dragged in again moves back to the top, ready to edit.
       if (found) return [{ ...found, saved: false }, ...prev.filter((p) => p !== found)]
-      return [{ word, status: 'loading', meaning: '' }, ...prev]
+      return [{ word, status: 'loading', meaning }, ...prev]
     })
   }
 

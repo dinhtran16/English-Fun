@@ -2,11 +2,19 @@ import { Check, Loader2, RefreshCw, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { celebrate } from '../mascot'
 import { AiUnavailable, fallbackNotice, generatePassage, gradeTranslation, type Feedback } from '../ai'
-import { buildExercise, containsWord, overlapScore, pickTargets, type WritingExercise } from '../exercise'
+import {
+  buildExercise,
+  containsWord,
+  isNewWordToken,
+  overlapScore,
+  pickTargets,
+  type WritingExercise,
+} from '../exercise'
 import { useI18n, useTranslationOf, type Messages } from '../i18n'
 import { useDraft } from '../persist'
 import type { VocabStore } from '../storage'
 import type { PracticeSettings, Topic, VocabWord } from '../types'
+import { NewWords } from './NewWords'
 import { PassageText } from './PassageText'
 import { TopicIcon } from './icons'
 import { LoadingPassage, SourceTag } from './ReadingView'
@@ -30,7 +38,7 @@ async function makeExercise(
   if (!settings.aiEnabled) return { exercise: buildExercise(topic.id, bank, excludeId), notice: '' }
   const targets = pickTargets(bank, topic.id)
   try {
-    const passage = await generatePassage(topic, 'writing', settings.level, settings.lang, targets)
+    const passage = await generatePassage(topic, 'writing', settings.level, settings.lang, targets, bank)
     return { exercise: { passage, targets }, notice: '' }
   } catch (err) {
     return { exercise: buildExercise(topic.id, bank, excludeId), notice: fallbackNotice(t, err) }
@@ -88,6 +96,7 @@ export function WritingView({ topic, vocab, settings }: Props) {
   const source = translationOf(passage)
   const allText = `${translation}\n${ownSentences}`
   const usedWords = targets.filter((t) => containsWord(allText, t.word)).map((t) => t.word)
+  const newWords = passage.newWords ?? []
 
   const check = async () => {
     setChecked(true)
@@ -151,6 +160,14 @@ export function WritingView({ topic, vocab, settings }: Props) {
             </ul>
           )}
         </div>
+
+        <NewWords
+          words={newWords}
+          mode="writing"
+          isSaved={vocab.has}
+          isPending={(w) => pending.some((p) => p.word === w)}
+          onAdd={addPending}
+        />
 
         <div className="step-title">
           <span className="step-num">1</span>
@@ -225,6 +242,7 @@ export function WritingView({ topic, vocab, settings }: Props) {
                   text={passage.en}
                   isKnown={vocab.has}
                   isTarget={(w) => targets.some((x) => x.word === w)}
+                  isNew={(w) => newWords.some((n) => isNewWordToken(w, n))}
                   onPick={addPending}
                 />
               </div>

@@ -110,15 +110,34 @@ async function takeQuota(env: Env, user: string): Promise<number> {
   return limit - used
 }
 
-function cleanTargets(value: unknown): TargetWord[] {
+/** Passages use at most three bank words so they read naturally; grading accepts older exercises with more. */
+function cleanTargets(value: unknown, max = 3): TargetWord[] {
   if (!Array.isArray(value)) return []
   return value
     .filter((w): w is TargetWord => !!w && typeof w.word === 'string' && w.word.length <= 64)
-    .slice(0, 6)
+    .slice(0, max)
     .map((w) => ({
       word: w.word,
       meaning: typeof w.meaning === 'string' ? w.meaning.slice(0, 100) : undefined,
     }))
+}
+
+/** Words the learner already has, so the AI doesn't offer them as new words. */
+function cleanKnown(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .filter((w): w is string => typeof w === 'string' && w.length > 0 && w.length <= 40)
+    .slice(0, 300)
+    .map((w) => w.toLowerCase())
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** True if `text` contains `word` or a simple inflection of it. Mirrors containsWord in src/exercise.ts. */
+function appearsIn(text: string, word: string): boolean {
+  if (word.length <= 3) return new RegExp(`\\b${escapeRe(word)}s?\\b`, 'i').test(text)
+  const stem = word.replace(/(e|y)$/, '')
+  return new RegExp(`\\b${escapeRe(stem)}[a-z]{0,4}\\b`, 'i').test(text)
 }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
@@ -133,6 +152,7 @@ async function generatePassage(request: Request, env: Env, user: string): Promis
   const mode = body.mode === 'writing' ? 'writing' : 'reading'
   const level = LEVELS.includes(body.level as (typeof LEVELS)[number]) ? (body.level as string) : 'B1'
   const targets = cleanTargets(body.targetWords)
+  const known = cleanKnown(body.knownWords)
   const lang = langOf(body.lang)
   const language = languageInfo(lang).english
   if (!topicId) return json({ error: 'missing_topic' }, 400)
@@ -147,17 +167,29 @@ async function generatePassage(request: Request, env: Env, user: string): Promis
   const remaining = await takeQuota(env, user)
 
   const targetLine = targets.length
-    ? `The English passage MUST naturally use each of these words (any inflection is fine): ${targets
+    ? `Work these words from the learner's word bank into the passage where they fit naturally (any inflection is fine): ${targets
         .map((t) => (t.meaning ? `"${t.word}" (${t.meaning})` : `"${t.word}"`))
-        .join(', ')}. List the ones you used in "usedWords".`
+        .join(', ')}. Natural, fluent English matters more than using every word: never force a word into an awkward sentence. List the ones you used in "usedWords".`
     : 'Set "usedWords" to an empty array.'
+
+  const newWordsLine =
+    `Also use 2 or 3 useful single words that are new for a ${level} learner and fit the topic, ` +
+    `just slightly above the level, the kind a native speaker would naturally use here. ` +
+    (known.length ? `Do not pick any of these words the learner already knows: ${known.join(', ')}. ` : '') +
+    `List them in "newWords" as {"word": the base (dictionary) form, "form": the exact form used in the passage, "meaning": a short ${language} meaning as used in this passage}.`
 
   const purpose =
     mode === 'writing'
       ? `The learner will see only the ${language} version and must translate it into English, so the ${language} must be natural and its meaning must map clearly onto the English passage.`
       : 'The learner will read the English passage and may try to translate it.'
 
-  const result = await chatJson<{ title?: string; en?: string; tr?: string; usedWords?: string[] }>(
+  const result = await chatJson<{
+    title?: string
+    en?: string
+    tr?: string
+    usedWords?: string[]
+    newWords?: { word?: unknown; form?: unknown; meaning?: unknown }[]
+  }>(
     env,
     [
       {
@@ -166,7 +198,7 @@ async function generatePassage(request: Request, env: Env, user: string): Promis
           `You write short, engaging English practice passages for an adult learner whose native language is ${language}. ` +
           'Write about realistic adult life (work, travel, technology, health, money, relationships...). ' +
           'Avoid lists and dialogues; write one coherent paragraph. ' +
-          'Reply with a json object only: {"title": string, "en": string, "tr": string, "usedWords": string[]}. ' +
+          'Reply with a json object only: {"title": string, "en": string, "tr": string, "usedWords": string[], "newWords": [{"word": string, "form": string, "meaning": string}]}. ' +
           `"title" is in English. "tr" is a faithful, natural ${language} translation of "en".`,
       },
       {
@@ -176,6 +208,7 @@ async function generatePassage(request: Request, env: Env, user: string): Promis
           `CEFR level: ${level} (${LENGTH_BY_LEVEL[level]}).`,
           purpose,
           targetLine,
+          newWordsLine,
           recentTitles.length
             ? `Choose a different angle from these recent passages: ${recentTitles.map((t) => `"${t}"`).join(', ')}.`
             : '',
@@ -190,6 +223,21 @@ async function generatePassage(request: Request, env: Env, user: string): Promis
   const en = str(result.en, 3000).trim()
   const tr = str(result.tr, 4000).trim()
   if (!en || !tr) throw new AiError('ai_bad_json')
+  const targetSet = new Set(targets.map((t) => t.word.toLowerCase()))
+  const newWords = (Array.isArray(result.newWords) ? result.newWords : [])
+    .map((w) => {
+      const word = str(w?.word, 40).trim().toLowerCase()
+      const form = str(w?.form, 40).trim().toLowerCase()
+      return { word, form: form && form !== word ? form : undefined, meaning: str(w?.meaning, 100).trim() }
+    })
+    .filter(
+      (w) =>
+        /^[a-z][a-z'-]*$/.test(w.word) &&
+        !known.includes(w.word) &&
+        !targetSet.has(w.word) &&
+        (appearsIn(en, w.word) || (!!w.form && appearsIn(en, w.form))),
+    )
+    .slice(0, 3)
   const passage = {
     id: crypto.randomUUID(),
     topicId,
@@ -199,6 +247,7 @@ async function generatePassage(request: Request, env: Env, user: string): Promis
     lang,
     level,
     usedWords: Array.isArray(result.usedWords) ? result.usedWords.filter((w) => typeof w === 'string') : [],
+    newWords,
     source: 'ai' as const,
   }
   await env.DB.prepare(
@@ -223,7 +272,7 @@ async function grade(request: Request, env: Env, user: string): Promise<Response
   const source = str(body.source ?? body.vi, 4000)
   const reference = str(body.reference, 3000)
   const answer = str(body.answer, 4000).trim()
-  const targets = cleanTargets(body.targetWords)
+  const targets = cleanTargets(body.targetWords, 6)
   const language = languageInfo(langOf(body.lang)).english
   if (!source || !answer) return json({ error: 'missing_fields' }, 400)
 

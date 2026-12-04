@@ -53,6 +53,13 @@ const de: Messages = {
     more: 'Mehr',
   },
   practice: { aiBadge: 'KI', builtinBadge: 'Fertiger Text', aiFailed: 'Bei der KI ist ein Fehler aufgetreten.', usingBuiltin: 'Wir nehmen einen fertigen Text.' },
+  newWords: {
+    title: 'Neue Wörter in diesem Text',
+    hintReading: 'Im Text hervorgehoben. Füge die Wörter, die du lernen willst, deiner Liste hinzu.',
+    hintWriting: 'Hilfreich beim Übersetzen. Füge die Wörter, die du lernen willst, deiner Liste hinzu.',
+    add: 'Hinzufügen',
+    added: 'Hinzugefügt',
+  },
   reading: {
     name: 'Lesen',
     loading: (topic, level) => `Neuer Text zum Thema ${topic} wird erstellt · Niveau ${level}`,

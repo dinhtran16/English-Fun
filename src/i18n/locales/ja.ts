@@ -53,6 +53,13 @@ const ja: Messages = {
     more: 'その他',
   },
   practice: { aiBadge: 'AI', builtinBadge: '収録', aiFailed: 'AI で問題が発生しました。', usingBuiltin: '収録済みの文章を使います。' },
+  newWords: {
+    title: 'この文章の新しい単語',
+    hintReading: '文章中でハイライトされています。覚えたい単語を単語帳に追加しましょう。',
+    hintWriting: '翻訳のヒントです。覚えたい単語を単語帳に追加しましょう。',
+    add: '追加',
+    added: '追加済み',
+  },
   reading: {
     name: 'リーディング',
     loading: (topic, level) => `「${topic}」の新しい文章を作成中 · レベル ${level}`,

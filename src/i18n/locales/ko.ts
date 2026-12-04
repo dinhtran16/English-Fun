@@ -53,6 +53,13 @@ const ko: Messages = {
     more: '더보기',
   },
   practice: { aiBadge: 'AI', builtinBadge: '기본 제공', aiFailed: 'AI에 문제가 생겼어요.', usingBuiltin: '기본 제공 글을 사용합니다.' },
+  newWords: {
+    title: '이 글의 새 단어',
+    hintReading: '글에서 강조 표시되어 있어요. 배우고 싶은 단어를 단어장에 추가하세요.',
+    hintWriting: '번역할 때 참고하세요. 배우고 싶은 단어를 단어장에 추가하세요.',
+    add: '추가',
+    added: '추가됨',
+  },
   reading: {
     name: '읽기',
     loading: (topic, level) => `'${topic}' 주제의 새 글을 만드는 중 · 수준 ${level}`,

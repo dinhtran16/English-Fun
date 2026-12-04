@@ -21,6 +21,17 @@ export interface Passage {
   tr?: string
   lang?: string
   source?: 'ai' | 'builtin'
+  /** Words the AI added that aren't in the learner's bank yet, offered for saving. */
+  newWords?: NewWord[]
+}
+
+export interface NewWord {
+  /** Base (dictionary) form. */
+  word: string
+  /** The form used in the passage, when it differs (e.g. "sought" for "seek"). */
+  form?: string
+  /** Meaning in the learner's language. */
+  meaning: string
 }
 
 export type Level = 'A2' | 'B1' | 'B2' | 'C1'

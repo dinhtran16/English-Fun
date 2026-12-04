@@ -62,7 +62,7 @@ export function WordPanel({ pending, setPending, addPending: add, vocab, topicId
         e.preventDefault()
         setOver(false)
         const text = e.dataTransfer.getData('text/plain')
-        text.split(/\s+/).forEach(add)
+        text.split(/\s+/).forEach((w) => add(w))
       }}
     >
       <div className="panel-head">
