@@ -8,5 +8,10 @@ export function onCelebrate(fn: () => void) {
   return () => window.removeEventListener(EVENT, fn)
 }
 
-/** The mascot's file. Materials named "Accent" take the selected topic's color. */
-export const MASCOT_SRC = '/models/mascot.glb'
+/**
+ * The mascot's file: the plain owl, or the owl with the topic's item (chef's hat, graduation cap...).
+ * Materials named "Accent" take the selected topic's color. Built by scripts/make-mascot.mjs.
+ */
+const TOPIC_MODELS = new Set(['work', 'travel', 'technology', 'health', 'daily', 'education', 'food', 'shopping', 'family', 'sports', 'entertainment', 'environment'])
+export const mascotSrc = (topicId?: string | null) =>
+  topicId && TOPIC_MODELS.has(topicId) ? `/models/mascot-${topicId}.glb` : '/models/mascot.glb'
