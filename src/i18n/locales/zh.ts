@@ -52,6 +52,13 @@ const zh: Messages = {
     more: '更多',
   },
   practice: { aiBadge: 'AI', builtinBadge: '内置', aiFailed: 'AI 出了点问题。', usingBuiltin: '改用内置文章。' },
+  newWords: {
+    title: '本文新词',
+    hintReading: '已在文中高亮。把想学的词加入生词本。',
+    hintWriting: '翻译时可参考。把想学的词加入生词本。',
+    add: '添加',
+    added: '已添加',
+  },
   reading: {
     name: '阅读',
     loading: (topic, level) => `正在生成关于“${topic}”的新文章 · 水平 ${level}`,

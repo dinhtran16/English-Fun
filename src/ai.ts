@@ -48,6 +48,8 @@ export async function generatePassage(
   level: Level,
   lang: LangCode,
   targets: VocabWord[] = [],
+  /** The learner's bank, so the AI picks new words they don't have yet. */
+  known: VocabWord[] = [],
 ): Promise<Passage> {
   const { passage } = await post<{ passage: Passage }>('passage', {
     topicId: topic.id,
@@ -56,6 +58,10 @@ export async function generatePassage(
     level,
     lang,
     targetWords: toTargets(targets),
+    knownWords: [...known]
+      .sort((a, b) => b.addedAt - a.addedAt)
+      .slice(0, 300)
+      .map((w) => w.word),
   })
   return passage
 }

@@ -70,6 +70,13 @@ const vi: Messages = {
     aiFailed: 'AI gặp lỗi.',
     usingBuiltin: 'Đang dùng bài có sẵn.',
   },
+  newWords: {
+    title: 'Từ mới trong bài',
+    hintReading: 'Được tô sáng trong đoạn văn. Thêm từ bạn muốn học vào kho.',
+    hintWriting: 'Gợi ý để dịch. Thêm từ bạn muốn học vào kho.',
+    add: 'Thêm',
+    added: 'Đã thêm',
+  },
   reading: {
     name: 'Đọc hiểu',
     loading: (topic, level) => `Đang tạo đoạn văn mới về ${topic.toLowerCase()} · trình độ ${level}`,

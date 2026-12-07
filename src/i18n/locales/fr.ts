@@ -53,6 +53,13 @@ const fr: Messages = {
     more: 'Plus',
   },
   practice: { aiBadge: 'IA', builtinBadge: 'Intégré', aiFailed: 'L’IA a rencontré un problème.', usingBuiltin: 'Nous utilisons un texte intégré.' },
+  newWords: {
+    title: 'Nouveaux mots du texte',
+    hintReading: 'Surlignés dans le texte. Ajoutez à votre liste ceux que vous voulez apprendre.',
+    hintWriting: 'Utiles pour traduire. Ajoutez à votre liste ceux que vous voulez apprendre.',
+    add: 'Ajouter',
+    added: 'Ajouté',
+  },
   reading: {
     name: 'Lecture',
     loading: (topic, level) => `Création d’un nouveau texte · ${topic.toLowerCase()} · niveau ${level}`,

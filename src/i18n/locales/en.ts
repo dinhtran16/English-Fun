@@ -74,6 +74,13 @@ const en = {
     aiFailed: 'The AI ran into a problem.',
     usingBuiltin: 'Using a built-in passage instead.',
   },
+  newWords: {
+    title: 'New words in this passage',
+    hintReading: 'Highlighted in the passage. Add the ones you want to learn to your bank.',
+    hintWriting: 'Useful when translating. Add the ones you want to learn to your bank.',
+    add: 'Add',
+    added: 'In your list',
+  },
   reading: {
     name: 'Reading',
     loading: (topic: string, level: string) => `Writing a new passage about ${topic.toLowerCase()} · level ${level}`,
