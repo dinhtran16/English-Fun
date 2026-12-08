@@ -10,7 +10,13 @@ export default {
     const url = new URL(request.url)
     const { pathname } = url
     // Requests that change data must come from this site's own pages (blocks cross-site forms and scripts).
-    if (pathname.startsWith('/api/') && request.method !== 'GET' && request.method !== 'HEAD') {
+    // Apple posts its sign-in result from appleid.apple.com; that endpoint changes nothing itself (see apple.ts).
+    if (
+      pathname.startsWith('/api/') &&
+      pathname !== '/api/auth/apple/callback' &&
+      request.method !== 'GET' &&
+      request.method !== 'HEAD'
+    ) {
       const origin = request.headers.get('origin')
       if (origin && origin !== url.origin) return json({ error: 'bad_origin' }, 403)
     }

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
-import { authenticate, AuthError, fetchAuthConfig, googleSignInUrl } from '../auth'
+import { appleSignInUrl, authenticate, AuthError, fetchAuthConfig, googleSignInUrl } from '../auth'
 import { useI18n, type LangCode } from '../i18n'
-import { GoogleLogo, LogoMark } from './icons'
+import { AppleLogo, GoogleLogo, LogoMark } from './icons'
 import { LanguageSelect } from './LanguagePicker'
 import { Turnstile } from './Turnstile'
 
 interface Props {
   onSignedIn: (user: string, lang: LangCode | null) => void
   onGuest: () => void
-  /** Error code from a failed Google sign-in, shown once. */
+  /** Error code from a failed Google or Apple sign-in, shown once. */
   initialError?: string | null
 }
 
@@ -24,6 +24,7 @@ export function AuthScreen({ onSignedIn, onGuest, initialError }: Props) {
   const [busy, setBusy] = useState(false)
   const [siteKey, setSiteKey] = useState<string | null>(null)
   const [google, setGoogle] = useState(false)
+  const [apple, setApple] = useState(false)
   const [captcha, setCaptcha] = useState('')
   const [captchaRound, setCaptchaRound] = useState(0)
 
@@ -31,6 +32,7 @@ export function AuthScreen({ onSignedIn, onGuest, initialError }: Props) {
     fetchAuthConfig().then((c) => {
       setSiteKey(c.turnstileSiteKey)
       setGoogle(c.google)
+      setApple(c.apple)
     })
   }, [])
 
@@ -81,13 +83,16 @@ export function AuthScreen({ onSignedIn, onGuest, initialError }: Props) {
       <form className="card auth-form" onSubmit={submit}>
         <h2>{mode === 'signin' ? t.auth.signIn : t.auth.signUp}</h2>
         {google && (
-          <>
-            <a className="google-button" href={googleSignInUrl(lang)}>
-              <GoogleLogo /> {t.auth.google}
-            </a>
-            <div className="divider">{t.auth.or}</div>
-          </>
+          <a className="google-button" href={googleSignInUrl(lang)}>
+            <GoogleLogo /> {t.auth.google}
+          </a>
         )}
+        {apple && (
+          <a className="apple-button" href={appleSignInUrl(lang)}>
+            <AppleLogo /> {t.auth.apple}
+          </a>
+        )}
+        {(google || apple) && <div className="divider">{t.auth.or}</div>}
         <label className="field">
           {t.auth.username}
           <input

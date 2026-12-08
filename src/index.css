@@ -428,8 +428,8 @@ button.flashcard.flipped:hover:not(:disabled) { background: var(--accent-soft); 
   .share-pop { position: fixed; left: 16px; right: 16px; top: calc(100% + 6px); width: auto; }
 }
 
-/* "Continue with Google": a link styled like a neutral button, per Google's branding guidelines. */
-.google-button {
+/* "Continue with Google" (neutral, per Google's branding guidelines) and "Sign in with Apple" (black, white in dark mode, per Apple's). */
+.google-button, .apple-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -448,6 +448,14 @@ button.flashcard.flipped:hover:not(:disabled) { background: var(--accent-soft); 
 }
 .google-button:hover { background: var(--surface-2); }
 .google-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.apple-button { background: #000; color: #fff; border-color: #000; }
+.apple-button:hover { background: #1d1d1f; }
+.apple-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.apple-button svg { margin-top: -3px; }
+@media (prefers-color-scheme: dark) {
+  .apple-button { background: #fff; color: #000; border-color: #fff; }
+  .apple-button:hover { background: #e8e8ed; }
+}
 .notice-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
 .icon-link { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius-sm); }
 .icon-link:hover { background: var(--surface-2); }

@@ -26,6 +26,16 @@ export interface Env {
   /** Overrides for testing. */
   GOOGLE_AUTH_URL?: string
   GOOGLE_TOKEN_URL?: string
+  /** Sign in with Apple: Services ID, Team ID and Key ID (variables) and the .p8 private key (secret). Without all four, the Apple button is hidden. */
+  APPLE_CLIENT_ID?: string
+  APPLE_TEAM_ID?: string
+  APPLE_KEY_ID?: string
+  APPLE_PRIVATE_KEY?: string
+  /** "false" stops new accounts from Apple sign-in. */
+  APPLE_SIGNUP_ENABLED?: string
+  /** Overrides for testing. */
+  APPLE_AUTH_URL?: string
+  APPLE_TOKEN_URL?: string
   /** The site's main address, e.g. https://hoctienganh.app. Used in canonical links and the sitemap; defaults to the address in use. */
   SITE_URL?: string
 }
@@ -89,6 +99,12 @@ const SCHEMA = [
     lang TEXT
   )`,
   `CREATE TABLE IF NOT EXISTS google_accounts (
+    sub TEXT PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    email TEXT,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS apple_accounts (
     sub TEXT PRIMARY KEY,
     username TEXT NOT NULL UNIQUE,
     email TEXT,
