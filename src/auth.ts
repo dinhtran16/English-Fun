@@ -5,7 +5,7 @@ export type AuthState =
   | { kind: 'offline' } // no server (e.g. npm run dev): local-only mode
   | { kind: 'signed-out' }
   | { kind: 'guest' } // chose to use the app without an account
-  | { kind: 'signed-in'; user: string; lang: LangCode | null; google?: boolean }
+  | { kind: 'signed-in'; user: string; lang: LangCode | null; google?: boolean; apple?: boolean }
 
 async function call(path: string, method: string, body?: unknown) {
   const res = await fetch(`/api/auth/${path}`, {
@@ -24,7 +24,13 @@ export async function checkSession(): Promise<AuthState> {
     const { res, data, isJson } = await call('me', 'GET')
     if (!isJson) return { kind: 'offline' }
     if (res.ok) {
-      return { kind: 'signed-in', user: data.user, lang: isLang(data.lang) ? data.lang : null, google: !!data.google }
+      return {
+        kind: 'signed-in',
+        user: data.user,
+        lang: isLang(data.lang) ? data.lang : null,
+        google: !!data.google,
+        apple: !!data.apple,
+      }
     }
     return res.status === 401 ? { kind: 'signed-out' } : { kind: 'offline' }
   } catch {
@@ -82,18 +88,21 @@ export interface AuthConfig {
   turnstileSiteKey: string | null
   /** True when Google sign-in is set up on the server. */
   google: boolean
+  /** True when Sign in with Apple is set up on the server. */
+  apple: boolean
 }
 
 export async function fetchAuthConfig(): Promise<AuthConfig> {
   try {
     const { res, data } = await call('config', 'GET')
-    if (!res.ok) return { turnstileSiteKey: null, google: false }
+    if (!res.ok) return { turnstileSiteKey: null, google: false, apple: false }
     return {
       turnstileSiteKey: typeof data?.turnstileSiteKey === 'string' ? data.turnstileSiteKey : null,
       google: data?.google === true,
+      apple: data?.apple === true,
     }
   } catch {
-    return { turnstileSiteKey: null, google: false }
+    return { turnstileSiteKey: null, google: false, apple: false }
   }
 }
 
@@ -101,7 +110,11 @@ export async function fetchAuthConfig(): Promise<AuthConfig> {
 export const googleSignInUrl = (lang: LangCode | null) =>
   `/api/auth/google/start${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`
 
-/** Reads and removes the ?auth_error= code the server adds when Google sign-in fails. */
+/** Where the "Sign in with Apple" button goes. Signed-in visitors who go there link Apple to their account. */
+export const appleSignInUrl = (lang: LangCode | null) =>
+  `/api/auth/apple/start${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`
+
+/** Reads and removes the ?auth_error= code the server adds when Google or Apple sign-in fails. */
 export function takeAuthError(): string | null {
   const url = new URL(window.location.href)
   const code = url.searchParams.get('auth_error')

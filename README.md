@@ -66,6 +66,16 @@ App chạy dưới dạng **Worker có static assets**: Worker phục vụ `/api
   4. Worker → **Settings → Variables and Secrets**: biến thường `GOOGLE_CLIENT_ID` = Client ID, và **Secret** `GOOGLE_CLIENT_SECRET` = Client secret. Chưa có hai giá trị này thì nút Google bị ẩn.
 - `SIGNUP_ENABLED=false` chỉ khoá đăng ký bằng mật khẩu. Muốn khoá cả tạo tài khoản mới qua Google: `GOOGLE_SIGNUP_ENABLED` = `false`. Tối đa 10 tài khoản Google mới mỗi giờ mỗi IP.
 
+**Đăng nhập bằng Apple**
+- Nút **Đăng nhập bằng Apple** ở màn đăng nhập (`worker/apple.ts`, phần dùng chung với Google ở `worker/oauth.ts`). Lần đầu đăng nhập tạo tài khoản mới, tên lấy theo họ tên Apple gửi kèm (ví dụ `dinh.tran`), nếu không có thì theo email. Người đã có tài khoản thì bấm biểu tượng Apple cạnh tên mình để liên kết. Một tài khoản có thể liên kết cả Google và Apple.
+- Cần tài khoản **Apple Developer Program** (99 USD/năm). Cài đặt (làm một lần) ở https://developer.apple.com/account → **Certificates, Identifiers & Profiles**:
+  1. **Identifiers → +  → App IDs → App**: tạo một App ID (ví dụ `app.englishfun`), bật **Sign in with Apple**.
+  2. **Identifiers → + → Services IDs**: tạo Services ID (ví dụ `app.englishfun.web`), bật **Sign in with Apple → Configure**: Primary App ID là App ID ở bước 1, **Domains** `englishfun.app`, **Return URLs** `https://englishfun.app/api/auth/apple/callback` (Apple không nhận `localhost`).
+  3. **Keys → +**: bật **Sign in with Apple** (Configure → chọn App ID ở bước 1), tạo rồi **tải file .p8** (chỉ tải được một lần) và ghi lại **Key ID**.
+  4. **Team ID** xem ở góc trên bên phải trang hoặc mục **Membership**.
+  5. Worker → **Settings → Variables and Secrets**: biến thường `APPLE_CLIENT_ID` = Services ID, `APPLE_TEAM_ID`, `APPLE_KEY_ID`; **Secret** `APPLE_PRIVATE_KEY` = toàn bộ nội dung file .p8 (cả dòng `-----BEGIN PRIVATE KEY-----`). Thiếu một trong bốn giá trị thì nút Apple bị ẩn.
+- Muốn khoá tạo tài khoản mới qua Apple: `APPLE_SIGNUP_ENABLED` = `false`.
+
 **Chống tấn công**
 - Đăng nhập: tối đa 10 lần mỗi phút mỗi IP; tài khoản bị khoá 15 phút sau 10 lần sai mật khẩu. Đăng ký: tối đa 5 tài khoản mỗi giờ mỗi IP.
 - Cloudflare Turnstile (chống bot) ở form đăng ký: tạo widget trong dashboard → **Turnstile → Add widget**, thêm hostname của Worker. Sau đó vào Worker → **Settings → Variables and Secrets**: biến thường `TURNSTILE_SITE_KEY` = site key, và **Secret** `TURNSTILE_SECRET_KEY` = secret key. Chưa có secret thì đăng ký không cần xác minh.
@@ -94,6 +104,7 @@ npm run cf:dev   # build rồi chạy wrangler dev với D1 cục bộ, http://l
 | `worker/auth.ts` | Đăng ký, đăng nhập, đăng xuất, phiên |
 | `worker/vocab.ts` | API kho từ trên D1 |
 | `worker/ai.ts`, `src/ai.ts` | Sinh đoạn văn và chấm bài bằng DeepSeek |
+| `worker/google.ts`, `worker/apple.ts`, `worker/oauth.ts` | Đăng nhập bằng Google và Apple |
 | `src/auth.ts`, `src/components/AuthScreen.tsx` | Phía app: kiểm tra phiên và màn hình đăng nhập |
 | `wrangler.jsonc` | Cấu hình Worker, static assets và D1 |
 | `src/i18n/` | Ngôn ngữ người học: danh sách ngôn ngữ, chữ giao diện từng ngôn ngữ, bản dịch bài có sẵn |

@@ -8,6 +8,7 @@
  *   POST /api/auth/settings { lang }                -> saves the learner's language
  *   GET  /api/auth/config                           -> { turnstileSiteKey, google } for the sign-in screen
  *   GET  /api/auth/google/start, /api/auth/google/callback -> Google sign-in (see google.ts)
+ *   GET  /api/auth/apple/start, GET|POST /api/auth/apple/callback -> Sign in with Apple (see apple.ts)
  *
  * Passwords are hashed with PBKDF2-SHA256 and a per-user salt. Sessions are random
  * tokens kept in an HttpOnly cookie; only their SHA-256 hash is stored in D1.
@@ -16,6 +17,7 @@
  * 15 minutes after 10 wrong passwords, and sign-up asks for a Turnstile check when configured.
  */
 import { isLang } from '../src/i18n/languages'
+import { appleConfigured, handleApple, hasApple } from './apple'
 import { googleConfigured, handleGoogle, hasGoogle } from './google'
 import { clientIp, ensureSchema, hit, json, peek, tooMany, type Env } from './http'
 
@@ -217,15 +219,22 @@ export async function handleAuth(request: Request, env: Env, action: string): Pr
   if (action === 'me' && request.method === 'GET') {
     const user = await currentUser(request, env)
     if (!user) return json({ error: 'not_signed_in' }, 401)
-    return json({ user, lang: await userLang(env, user), google: await hasGoogle(env, user) })
+    return json({
+      user,
+      lang: await userLang(env, user),
+      google: await hasGoogle(env, user),
+      apple: await hasApple(env, user),
+    })
   }
   if (action === 'config' && request.method === 'GET') {
     return json({
       turnstileSiteKey: env.TURNSTILE_SECRET_KEY ? (env.TURNSTILE_SITE_KEY ?? null) : null,
       google: googleConfigured(env),
+      apple: appleConfigured(env),
     })
   }
   if (action.startsWith('google/')) return handleGoogle(request, env, action.slice('google/'.length))
+  if (action.startsWith('apple/')) return handleApple(request, env, action.slice('apple/'.length))
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
   if (action === 'signup') return signup(request, env)
   if (action === 'signin') return signin(request, env)

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { checkSession, fetchAuthConfig, googleSignInUrl, saveLanguage, signOut, takeAuthError, type AuthState } from './auth'
+import { appleSignInUrl, checkSession, fetchAuthConfig, googleSignInUrl, saveLanguage, signOut, takeAuthError, type AuthState } from './auth'
 import { ArrowRight, BookOpen, Library, LogIn, LogOut, PenLine, X } from 'lucide-react'
 import { AuthScreen } from './components/AuthScreen'
 import { LanguagePicker, LanguageSelect } from './components/LanguagePicker'
 import { Mascot } from './components/Mascot'
 import { celebrate } from './mascot'
-import { GoogleLogo, LogoMark, TopicIcon } from './components/icons'
+import { AppleLogo, GoogleLogo, LogoMark, TopicIcon } from './components/icons'
 import { ReadingView } from './components/ReadingView'
 import { ShareButton } from './components/ShareButton'
 import { VocabView } from './components/VocabView'
@@ -20,7 +20,7 @@ import type { Level, PracticeSettings, Skill, Topic } from './types'
 
 const LEVEL_KEY = 'english-fun:level'
 
-/** Set by the server when Google sign-in fails (read once, then removed from the address bar). */
+/** Set by the server when Google or Apple sign-in fails (read once, then removed from the address bar). */
 const initialAuthError = takeAuthError()
 const LEVELS: Level[] = ['A2', 'B1', 'B2', 'C1']
 
@@ -83,7 +83,7 @@ export default function App() {
    * After signing in, the language saved on the account wins. Accounts from before the app
    * had other languages have none saved: they keep Vietnamese (or the language chosen here).
    */
-  const signedIn = (u: string, accountLang: LangCode | null, google = false) => {
+  const signedIn = (u: string, accountLang: LangCode | null, google = false, apple = false) => {
     if (accountLang) {
       if (accountLang !== lang) setLang(accountLang)
     } else {
@@ -91,16 +91,17 @@ export default function App() {
       if (!lang) setLang(l)
       saveLanguage(l)
     }
-    setAuth({ kind: 'signed-in', user: u, lang: accountLang, google })
+    setAuth({ kind: 'signed-in', user: u, lang: accountLang, google, apple })
   }
 
-  // Signed-in users without Google get a button to link it, when the server has Google sign-in.
+  // Signed-in users get a button to link Google or Apple, for each one the server has and they haven't linked.
   const [authError, setAuthError] = useState(initialAuthError)
-  const [canLinkGoogle, setCanLinkGoogle] = useState(false)
+  const [canLink, setCanLink] = useState({ google: false, apple: false })
   const needsGoogleLink = auth.kind === 'signed-in' && !auth.google
+  const needsAppleLink = auth.kind === 'signed-in' && !auth.apple
   useEffect(() => {
-    if (needsGoogleLink) fetchAuthConfig().then((c) => setCanLinkGoogle(c.google))
-  }, [needsGoogleLink])
+    if (needsGoogleLink || needsAppleLink) fetchAuthConfig().then((c) => setCanLink({ google: c.google, apple: c.apple }))
+  }, [needsGoogleLink, needsAppleLink])
 
   /** A new language restarts the exercise, since its translation is in the old language. */
   const changeLanguage = (l: LangCode) => {
@@ -136,7 +137,7 @@ export default function App() {
 
   useEffect(() => {
     checkSession().then((a) => {
-      if (a.kind === 'signed-in') signedIn(a.user, a.lang, a.google)
+      if (a.kind === 'signed-in') signedIn(a.user, a.lang, a.google, a.apple)
       else setAuth(a.kind === 'signed-out' && entry.current?.guest ? { kind: 'guest' } : a)
     })
     // Runs once on start; signedIn only reads the language chosen so far.
@@ -236,9 +237,14 @@ export default function App() {
                   {user.slice(0, 1)}
                 </span>
                 <span className="user-name">{user}</span>
-                {needsGoogleLink && canLinkGoogle && (
+                {needsGoogleLink && canLink.google && (
                   <a className="icon-link" href={googleSignInUrl(lang)} title={t.auth.linkGoogle} aria-label={t.auth.linkGoogle}>
                     <GoogleLogo size={15} />
+                  </a>
+                )}
+                {needsAppleLink && canLink.apple && (
+                  <a className="icon-link" href={appleSignInUrl(lang)} title={t.auth.linkApple} aria-label={t.auth.linkApple}>
+                    <AppleLogo size={15} />
                   </a>
                 )}
                 <button className="icon" onClick={logout} title={t.nav.signOut} aria-label={t.nav.signOut}>
