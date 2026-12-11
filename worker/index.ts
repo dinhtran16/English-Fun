@@ -1,3 +1,4 @@
+import { handleActivity } from './activity'
 import { handleAi } from './ai'
 import { handleAuth } from './auth'
 import { json, type Env } from './http'
@@ -15,6 +16,7 @@ export default {
       if (origin && origin !== url.origin) return json({ error: 'bad_origin' }, 403)
     }
     if (pathname === '/api/vocab') return handleVocab(request, env)
+    if (pathname === '/api/activity') return handleActivity(request, env)
     if (pathname.startsWith('/api/ai/')) return handleAi(request, env, pathname.slice('/api/ai/'.length))
     if (pathname.startsWith('/api/auth/')) return handleAuth(request, env, pathname.slice('/api/auth/'.length))
     if (pathname.startsWith('/api/')) {

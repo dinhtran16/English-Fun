@@ -10,7 +10,9 @@ import { ReadingView } from './components/ReadingView'
 import { ShareButton } from './components/ShareButton'
 import { VocabView } from './components/VocabView'
 import { WritingView } from './components/WritingView'
-import { TOPICS } from './data/passages'
+import { RANDOM_TOPIC, randomTopic, TOPICS } from './data/passages'
+import { useActivity } from './activity'
+import { StatsPanel } from './components/StatsPanel'
 import { toneClass } from './topicIcons'
 import { useI18n, type LangCode } from './i18n'
 import { clearDrafts, useDraft } from './persist'
@@ -70,6 +72,7 @@ export default function App() {
   const [auth, setAuth] = useState<AuthState>({ kind: 'checking' })
   const user = auth.kind === 'signed-in' ? auth.user : null
   const vocab = useVocab(user)
+  const activity = useActivity(user)
   const [session, setSession] = useDraft<Session | null>('session', null)
   const [screen, setScreen] = useState<Screen>(() => ({ name: session ? 'practice' : 'home' }))
   const [topic, setTopic] = useState<Topic | null>(null)
@@ -187,9 +190,11 @@ export default function App() {
 
   const start = (skill: Skill) => {
     if (!topic) return
+    // "Random" picks a real topic now, a different one from the last exercise when it can.
+    const picked = topic.id === RANDOM_TOPIC.id ? randomTopic(session?.topic.id) : topic
     // The word list stays while the topic and skill stay the same (see usePendingWords).
     clearDrafts([PENDING_KEY])
-    setSession({ topic, skill, key: Date.now() })
+    setSession({ topic: picked, skill, key: Date.now() })
     setScreen({ name: 'practice' })
   }
 
@@ -265,88 +270,103 @@ export default function App() {
           </p>
         )}
         {screen.name === 'home' && (
-          <section className="main home">
-            <div className={`page-head home-hero ${topic ? toneClass(topic.id) : ''}`}>
-              <div className="home-hero-text">
-                <h1>{user ? t.home.greeting(user) : t.home.title}</h1>
-                <p>{vocab.words.length > 0 ? t.home.bankSummary(vocab.words.length, toReview) : t.home.empty}</p>
-                {toReview > 0 && (
-                  <button onClick={() => setScreen({ name: 'vocab' })}>
-                    <Library size={16} /> {t.home.reviewButton(toReview)}
-                  </button>
-                )}
+          <div className="home-layout">
+            <section className="main home">
+              <div className={`page-head home-hero ${topic ? toneClass(topic.id) : ''}`}>
+                <div className="home-hero-text">
+                  <h1>{user ? t.home.greeting(user) : t.home.title}</h1>
+                  <p>{vocab.words.length > 0 ? t.home.bankSummary(vocab.words.length, toReview) : t.home.empty}</p>
+                  {toReview > 0 && (
+                    <button onClick={() => setScreen({ name: 'vocab' })}>
+                      <Library size={16} /> {t.home.reviewButton(toReview)}
+                    </button>
+                  )}
+                </div>
+                <Mascot variant="hero" topicId={topic?.id} label="English Fun mascot: a little owl reading a book" />
               </div>
-              <Mascot variant="hero" topicId={topic?.id} label="English Fun mascot: a little owl reading a book" />
-            </div>
-
-            <div className="section">
-              <div className="eyebrow">{t.home.topic}</div>
-              <div className="topic-grid">
-                {TOPICS.map((tp) => (
+  
+              <div className="section">
+                <div className="eyebrow">{t.home.topic}</div>
+                <div className="topic-grid">
+                  {TOPICS.map((tp) => (
+                    <button
+                      key={tp.id}
+                      className={`topic-card ${toneClass(tp.id)} ${topic?.id === tp.id ? 'selected' : ''}`}
+                      onClick={() => setTopic(tp)}
+                      aria-pressed={topic?.id === tp.id}
+                    >
+                      <span className="topic-icon">
+                        <TopicIcon id={tp.id} />
+                      </span>
+                      {t.topics[tp.id] ?? tp.name}
+                    </button>
+                  ))}
                   <button
-                    key={tp.id}
-                    className={`topic-card ${toneClass(tp.id)} ${topic?.id === tp.id ? 'selected' : ''}`}
-                    onClick={() => setTopic(tp)}
-                    aria-pressed={topic?.id === tp.id}
+                    className={`topic-card ${toneClass(RANDOM_TOPIC.id)} ${topic?.id === RANDOM_TOPIC.id ? 'selected' : ''}`}
+                    onClick={() => setTopic(RANDOM_TOPIC)}
+                    aria-pressed={topic?.id === RANDOM_TOPIC.id}
+                    title={t.home.randomHint}
                   >
                     <span className="topic-icon">
-                      <TopicIcon id={tp.id} />
+                      <TopicIcon id={RANDOM_TOPIC.id} />
                     </span>
-                    {t.topics[tp.id] ?? tp.name}
+                    {t.home.random}
                   </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="section">
-              <div className="eyebrow">{t.home.level}</div>
-              <div className="segmented" role="radiogroup">
-                {LEVELS.map((l) => (
-                  <button
-                    key={l}
-                    className={level === l ? 'active' : ''}
-                    onClick={() => chooseLevel(l)}
-                    role="radio"
-                    aria-checked={level === l}
-                  >
-                    {l} <span className="sub">{t.levels[l]}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="section">
-              <div className="eyebrow">{t.home.skill}</div>
-              <div className="skill-grid">
-                <button className="skill-card" disabled={!topic} onClick={() => start('reading')}>
-                  <span className="skill-icon">
-                    <BookOpen size={22} />
-                  </span>
-                  <span className="skill-body">
-                    <span className="skill-title">{t.home.readingTitle}</span>
-                    <span className="skill-desc">{t.home.readingText}</span>
-                  </span>
-                  <ArrowRight size={18} className="go" />
-                </button>
-                <button className="skill-card" disabled={!topic} onClick={() => start('writing')}>
-                  <span className="skill-icon">
-                    <PenLine size={22} />
-                  </span>
-                  <span className="skill-body">
-                    <span className="skill-title">{t.home.writingTitle}</span>
-                    <span className="skill-desc">{t.home.writingText}</span>
-                  </span>
-                  <ArrowRight size={18} className="go" />
-                </button>
-              </div>
-              {!topic && <p className="hint" style={{ marginTop: 10 }}>{t.home.pickTopic}</p>}
-              {!user && (
-                <div className="callout info" style={{ marginTop: 14 }}>
-                  {t.home.signInForAi}
                 </div>
-              )}
-            </div>
-          </section>
+                {topic?.id === RANDOM_TOPIC.id && <p className="hint" style={{ marginTop: 10 }}>{t.home.randomHint}</p>}
+              </div>
+  
+              <div className="section">
+                <div className="eyebrow">{t.home.level}</div>
+                <div className="segmented" role="radiogroup">
+                  {LEVELS.map((l) => (
+                    <button
+                      key={l}
+                      className={level === l ? 'active' : ''}
+                      onClick={() => chooseLevel(l)}
+                      role="radio"
+                      aria-checked={level === l}
+                    >
+                      {l} <span className="sub">{t.levels[l]}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+  
+              <div className="section">
+                <div className="eyebrow">{t.home.skill}</div>
+                <div className="skill-grid">
+                  <button className="skill-card" disabled={!topic} onClick={() => start('reading')}>
+                    <span className="skill-icon">
+                      <BookOpen size={22} />
+                    </span>
+                    <span className="skill-body">
+                      <span className="skill-title">{t.home.readingTitle}</span>
+                      <span className="skill-desc">{t.home.readingText}</span>
+                    </span>
+                    <ArrowRight size={18} className="go" />
+                  </button>
+                  <button className="skill-card" disabled={!topic} onClick={() => start('writing')}>
+                    <span className="skill-icon">
+                      <PenLine size={22} />
+                    </span>
+                    <span className="skill-body">
+                      <span className="skill-title">{t.home.writingTitle}</span>
+                      <span className="skill-desc">{t.home.writingText}</span>
+                    </span>
+                    <ArrowRight size={18} className="go" />
+                  </button>
+                </div>
+                {!topic && <p className="hint" style={{ marginTop: 10 }}>{t.home.pickTopic}</p>}
+                {!user && (
+                  <div className="callout info" style={{ marginTop: 14 }}>
+                    {t.home.signInForAi}
+                  </div>
+                )}
+              </div>
+            </section>
+            <StatsPanel days={activity} words={vocab.words} level={level} />
+          </div>
         )}
 
         {session && (

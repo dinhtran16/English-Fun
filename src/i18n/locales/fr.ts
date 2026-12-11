@@ -20,6 +20,8 @@ const fr: Messages = {
     sports: 'Sport',
     entertainment: 'Cinéma et musique',
     environment: 'Environnement',
+    money: 'Argent et finances',
+    science: 'Sciences',
   },
   levels: { A2: 'Débutant', B1: 'Intermédiaire', B2: 'Intermédiaire avancé', C1: 'Avancé' },
   nav: { practice: 'S’entraîner', current: 'Exercice en cours', vocab: 'Mes mots', signIn: 'Se connecter', signOut: 'Se déconnecter' },
@@ -38,6 +40,8 @@ const fr: Messages = {
     writingTitle: 'Écriture et traduction',
     writingText: 'Traduisez en anglais et utilisez les mots de votre liste',
     pickTopic: 'Choisissez un thème pour commencer.',
+    random: 'Au hasard',
+    randomHint: 'Chaque exercice choisit un thème pour vous.',
     signInForAi:
       'Connectez-vous pour que l’IA crée des textes à votre niveau et corrige vos écrits. Sans compte, l’application utilise des textes intégrés.',
   },
@@ -51,6 +55,38 @@ const fr: Messages = {
     copied: 'Copié',
     email: 'E-mail',
     more: 'Plus',
+  },
+  stats: {
+    title: 'Vos progrès',
+    activity: 'Activité',
+    less: 'Moins',
+    more: 'Plus',
+    tipActive: (date, n) => (n ? `${date} : ${n} exercice${n === 1 ? '' : 's'}` : `${date} : app ouverte`),
+    tipNone: (date) => `${date} : aucune activité`,
+    days: 'Jours actifs',
+    exercises: 'Exercices faits',
+    words: 'Mots enregistrés',
+    streak: (n) => `${n} jours d’affilée`,
+    levelTitle: 'Où vous en êtes',
+    levelNote: {
+      start: (level) => `Vous commencez au niveau ${level}. Faites quelques exercices pour voir où vous en êtes.`,
+      building: (level, n) => `Niveau ${level}, votre vocabulaire prend forme (${n} mots). Enregistrer 5 mots par jour change tout.`,
+      steady: (level, n) => `Vous progressez bien en ${level} : ${n} mots suffisent pour lire facilement des sujets familiers.`,
+      strong: (level, n, next) =>
+        next
+          ? `Très bon vocabulaire pour le niveau ${level} (${n} mots). Essayez ${next} pour plus de défi.`
+          : `Très bon vocabulaire pour le niveau ${level} (${n} mots). Lisez sur des sujets variés pour rester en forme.`,
+      advanced: (level, n) => `Impressionnant : ${n} mots au niveau ${level}. Travaillez maintenant le naturel de vos phrases.`,
+    },
+    reviewTip: (pct) => `Vous retenez ${pct} % des mots en révision. Une courte révision chaque jour aide à les fixer.`,
+    cheers: [
+      'De petits pas chaque jour font de grands progrès.',
+      'Chaque mot enregistré est un mot de plus à utiliser.',
+      'Se tromper, c’est apprendre. Continuez !',
+      'Dix minutes aujourd’hui valent mieux qu’une heure un jour.',
+      'Vous êtes plus près de l’aisance qu’hier.',
+      'Lisez un peu, écrivez un peu, souriez beaucoup.',
+    ],
   },
   practice: { aiBadge: 'IA', builtinBadge: 'Intégré', aiFailed: 'L’IA a rencontré un problème.', usingBuiltin: 'Nous utilisons un texte intégré.' },
   newWords: {
@@ -288,6 +324,14 @@ const fr: Messages = {
       'Chaque année, des millions de tonnes de plastique finissent dans les rivières et les océans, où elles nuisent aux poissons, aux oiseaux et à d’autres animaux. Le plastique peut mettre des centaines d’années à se dégrader. Heureusement, de petits changements dans nos habitudes quotidiennes peuvent aider. Avoir une gourde réutilisable, refuser les pailles en plastique et bien trier ses déchets sont des gestes simples. Quand beaucoup de gens changent ensemble, l’effet sur l’environnement devient important.',
     'environment-2':
       'Certaines villes trouvent des moyens créatifs de devenir plus vertes. Elles plantent des arbres le long des routes très fréquentées, aménagent des parcs sur d’anciens terrains industriels et créent des pistes cyclables sûres. Ces projets réduisent la pollution de l’air et aident à garder les rues plus fraîches pendant les étés chauds. Les habitants en profitent aussi autrement : les espaces verts encouragent les gens à faire du sport, à rencontrer leurs voisins et à passer plus de temps dehors.',
+    'money-1':
+      'Quand Lan a commencé son premier emploi, elle avait du mal à mettre de l’argent de côté. À la fin de chaque mois, son salaire semblait disparaître. Elle a alors décidé de se fixer un objectif clair : un voyage au Japon l’année suivante. Elle a ouvert un compte d’épargne séparé et y versait une petite somme à chaque paie. Elle notait aussi ses dépenses quotidiennes dans une application. En moins d’un an, elle avait assez d’argent pour le voyage et une nouvelle habitude pour la vie.',
+    'money-2':
+      'Dans de nombreux pays, on paie de moins en moins en espèces. Les portefeuilles mobiles et les cartes sans contact rendent les achats rapides et pratiques. Pourtant, certaines personnes craignent que les paiements numériques poussent trop facilement à trop dépenser, parce qu’on ne sent pas l’argent quitter ses mains. Les conseillers financiers recommandent de vérifier régulièrement son solde et de fixer un budget mensuel, quel que soit le moyen de paiement choisi.',
+    'science-1':
+      'La lumière du soleil paraît blanche, mais c’est en réalité un mélange de nombreuses couleurs. Quand elle entre dans l’atmosphère, elle heurte de minuscules particules de gaz. La lumière bleue voyage en ondes plus courtes que la lumière rouge, elle est donc diffusée dans toutes les directions beaucoup plus fortement. C’est pourquoi nous voyons de la lumière bleue venir de toutes les parties du ciel. Au coucher du soleil, la lumière doit traverser plus d’air : l’essentiel du bleu est diffusé et le ciel devient orange et rouge.',
+    'science-2':
+      'Depuis des décennies, les scientifiques envoient des robots explorer Mars. Ces rovers prennent des photos, étudient les roches et cherchent des signes montrant que de l’eau a autrefois coulé à la surface de la planète. Certaines de leurs découvertes suggèrent que Mars était plus chaude et plus humide il y a des milliards d’années. Les agences spatiales espèrent y envoyer des astronautes un jour, mais le voyage durerait plusieurs mois et poserait d’énormes défis.',
   },
 }
 

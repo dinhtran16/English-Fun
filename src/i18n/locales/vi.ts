@@ -21,6 +21,8 @@ const vi: Messages = {
     sports: 'Thể thao',
     entertainment: 'Phim và âm nhạc',
     environment: 'Môi trường',
+    money: 'Tài chính',
+    science: 'Khoa học',
   },
   levels: { A2: 'Sơ cấp', B1: 'Trung cấp', B2: 'Trung cao', C1: 'Nâng cao' },
   nav: {
@@ -61,8 +63,42 @@ const vi: Messages = {
     writingTitle: 'Viết và dịch',
     writingText: 'Dịch sang tiếng Anh, luyện dùng từ trong kho',
     pickTopic: 'Chọn một chủ đề để bắt đầu.',
+    random: 'Ngẫu nhiên',
+    randomHint: 'Mỗi bài, app tự chọn một chủ đề bất kỳ cho bạn.',
     signInForAi:
       'Đăng nhập để AI tạo đoạn văn mới theo trình độ và chấm bài viết. Khi chưa đăng nhập, app dùng các bài có sẵn.',
+  },
+  stats: {
+    title: 'Tiến độ của bạn',
+    activity: 'Hoạt động',
+    less: 'Ít',
+    more: 'Nhiều',
+    tipActive: (date, n) => (n ? `${date}: ${n} bài` : `${date}: có vào app`),
+    tipNone: (date) => `${date}: chưa học`,
+    days: 'Ngày đã học',
+    exercises: 'Bài đã làm',
+    words: 'Từ đã lưu',
+    streak: (n) => `Chuỗi ${n} ngày liên tiếp`,
+    levelTitle: 'Nhận xét trình độ',
+    levelNote: {
+      start: (level) => `Bạn đang bắt đầu ở trình độ ${level}. Làm vài bài đầu tiên để app hiểu bạn hơn nhé.`,
+      building: (level, n) => `Trình độ ${level}, vốn từ đang hình thành (${n} từ). Mỗi ngày lưu thêm 5 từ là sẽ thấy khác biệt.`,
+      steady: (level, n) => `Bạn tiến bộ đều ở ${level}: ${n} từ đủ để đọc thoải mái các chủ đề quen thuộc.`,
+      strong: (level, n, next) =>
+        next
+          ? `Vốn từ tốt so với ${level} (${n} từ). Bạn có thể thử ${next} để thử thách hơn.`
+          : `Vốn từ tốt so với ${level} (${n} từ). Đọc thật nhiều chủ đề để giữ phong độ.`,
+      advanced: (level, n) => `Ấn tượng: ${n} từ ở trình độ ${level}. Giờ hãy chú ý cách diễn đạt tự nhiên khi viết.`,
+    },
+    reviewTip: (pct) => `Bạn nhớ đúng ${pct}% từ khi ôn. Ôn một chút mỗi ngày để từ ngấm lâu hơn.`,
+    cheers: [
+      'Mỗi ngày một chút, lâu dần thành nhiều.',
+      'Mỗi từ bạn lưu là thêm một từ bạn dùng được.',
+      'Sai là đang học. Cứ tiếp tục nhé!',
+      'Mười phút hôm nay hơn một giờ "để mai".',
+      'Hôm nay bạn đã giỏi hơn hôm qua rồi.',
+      'Đọc một chút, viết một chút, vui thật nhiều.',
+    ],
   },
   practice: {
     aiBadge: 'AI tạo',

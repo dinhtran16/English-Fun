@@ -20,6 +20,8 @@ const de: Messages = {
     sports: 'Sport',
     entertainment: 'Filme und Musik',
     environment: 'Umwelt',
+    money: 'Geld und Finanzen',
+    science: 'Wissenschaft',
   },
   levels: { A2: 'Grundstufe', B1: 'Mittelstufe', B2: 'Obere Mittelstufe', C1: 'Fortgeschritten' },
   nav: { practice: 'Üben', current: 'Aktuelle Übung', vocab: 'Meine Wörter', signIn: 'Anmelden', signOut: 'Abmelden' },
@@ -38,6 +40,8 @@ const de: Messages = {
     writingTitle: 'Schreiben und Übersetzen',
     writingText: 'Übersetze ins Englische und übe die Wörter aus deiner Liste',
     pickTopic: 'Wähle ein Thema, um anzufangen.',
+    random: 'Zufällig',
+    randomHint: 'Jede Übung wählt ein Thema für dich.',
     signInForAi:
       'Melde dich an, damit die KI neue Texte für dein Niveau schreibt und deine Texte korrigiert. Ohne Konto nutzt die App fertige Texte.',
   },
@@ -51,6 +55,38 @@ const de: Messages = {
     copied: 'Kopiert',
     email: 'E-Mail',
     more: 'Mehr',
+  },
+  stats: {
+    title: 'Dein Fortschritt',
+    activity: 'Aktivität',
+    less: 'Weniger',
+    more: 'Mehr',
+    tipActive: (date, n) => (n ? `${date}: ${n} ${n === 1 ? 'Übung' : 'Übungen'}` : `${date}: App geöffnet`),
+    tipNone: (date) => `${date}: keine Aktivität`,
+    days: 'Aktive Tage',
+    exercises: 'Übungen gemacht',
+    words: 'Gespeicherte Wörter',
+    streak: (n) => `${n} Tage in Folge`,
+    levelTitle: 'So stehst du',
+    levelNote: {
+      start: (level) => `Du startest auf ${level}. Mach ein paar Übungen, dann sehen wir, wo du stehst.`,
+      building: (level, n) => `${level}, und dein Wortschatz wächst (${n} Wörter). 5 neue Wörter am Tag machen einen echten Unterschied.`,
+      steady: (level, n) => `Gute Fortschritte auf ${level}: ${n} Wörter reichen, um vertraute Themen locker zu lesen.`,
+      strong: (level, n, next) =>
+        next
+          ? `Starker Wortschatz für ${level} (${n} Wörter). Probier doch ${next} für mehr Herausforderung.`
+          : `Starker Wortschatz für ${level} (${n} Wörter). Lies weiter breit gefächert, um fit zu bleiben.`,
+      advanced: (level, n) => `Beeindruckend: ${n} Wörter auf ${level}. Achte jetzt auf natürliche Formulierungen beim Schreiben.`,
+    },
+    reviewTip: (pct) => `Beim Wiederholen weißt du ${pct} % der Wörter. Eine kurze Wiederholung jeden Tag hilft beim Merken.`,
+    cheers: [
+      'Kleine Schritte jeden Tag ergeben großen Fortschritt.',
+      'Jedes gespeicherte Wort ist eins mehr, das du benutzen kannst.',
+      'Fehler heißt lernen. Weiter so!',
+      'Zehn Minuten heute schlagen eine Stunde irgendwann.',
+      'Du bist heute näher dran als gestern.',
+      'Ein bisschen lesen, ein bisschen schreiben, viel lächeln.',
+    ],
   },
   practice: { aiBadge: 'KI', builtinBadge: 'Fertiger Text', aiFailed: 'Bei der KI ist ein Fehler aufgetreten.', usingBuiltin: 'Wir nehmen einen fertigen Text.' },
   newWords: {
@@ -288,6 +324,14 @@ const de: Messages = {
       'Jedes Jahr landen Millionen Tonnen Plastik in Flüssen und Meeren, wo sie Fischen, Vögeln und anderen Tieren schaden. Plastik kann Hunderte von Jahren brauchen, bis es sich zersetzt. Zum Glück können kleine Änderungen unserer Alltagsgewohnheiten helfen. Eine wiederverwendbare Trinkflasche, der Verzicht auf Plastikstrohhalme und richtiges Recycling sind einfache Schritte. Wenn viele Menschen gemeinsam etwas ändern, wird die Wirkung auf die Umwelt deutlich.',
     'environment-2':
       'Manche Städte finden kreative Wege, grüner zu werden. Sie pflanzen Bäume an stark befahrenen Straßen, legen Parks auf alten Industrieflächen an und schaffen sichere Radwege. Diese Projekte verringern die Luftverschmutzung und helfen, die Straßen in heißen Sommern kühler zu halten. Auch sonst profitieren die Bewohner: Grünflächen regen dazu an, Sport zu treiben, die Nachbarn kennenzulernen und mehr Zeit draußen zu verbringen.',
+    'money-1':
+      'Als Lan ihre erste Stelle antrat, fiel es ihr schwer, Geld zu sparen. Am Ende jedes Monats schien ihr Gehalt zu verschwinden. Dann setzte sie sich ein klares Ziel: eine Reise nach Japan im folgenden Jahr. Sie eröffnete ein eigenes Sparkonto und überwies an jedem Zahltag einen kleinen Betrag. Außerdem hielt sie ihre täglichen Ausgaben in einer App fest. Innerhalb eines Jahres hatte sie genug Geld für die Reise und eine neue Gewohnheit fürs Leben.',
+    'money-2':
+      'In vielen Ländern zahlen die Menschen immer seltener bar. Handy-Wallets und kontaktlose Karten machen das Einkaufen schnell und bequem. Manche befürchten jedoch, dass man mit digitalem Bezahlen zu leicht zu viel ausgibt, weil man nicht spürt, wie das Geld die Hand verlässt. Finanzberater empfehlen, regelmäßig den Kontostand zu prüfen und ein Monatsbudget festzulegen, egal wie man bezahlt.',
+    'science-1':
+      'Sonnenlicht sieht weiß aus, ist aber eigentlich eine Mischung aus vielen Farben. Wenn es in die Atmosphäre eintritt, trifft es auf winzige Gasteilchen. Blaues Licht hat kürzere Wellen als rotes Licht und wird deshalb viel stärker in alle Richtungen gestreut. Darum sehen wir blaues Licht aus allen Teilen des Himmels kommen. Bei Sonnenuntergang muss das Licht durch mehr Luft, sodass das meiste Blau weggestreut wird und sich der Himmel orange und rot färbt.',
+    'science-2':
+      'Seit Jahrzehnten schicken Wissenschaftler Roboter zur Erkundung des Mars. Diese Rover machen Fotos, untersuchen Gestein und suchen nach Hinweisen, dass einst Wasser über die Oberfläche des Planeten floss. Einige ihrer Entdeckungen deuten darauf hin, dass der Mars vor Milliarden von Jahren wärmer und feuchter war. Raumfahrtbehörden hoffen, eines Tages Astronauten dorthin zu schicken, doch die Reise würde mehrere Monate dauern und enorme Herausforderungen mit sich bringen.',
   },
 }
 
