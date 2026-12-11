@@ -7,6 +7,7 @@ import {
   buildExercise,
   containsWord,
   isNewWordToken,
+  knownMeaning,
   overlapScore,
   pickTargets,
   type WritingExercise,
@@ -58,7 +59,9 @@ export function WritingView({ topic, vocab, settings }: Props) {
   const started = useRef(exercise !== null)
   const [grading, setGrading] = useState(false)
   const [gradeError, setGradeError] = useState('')
-  const { pending, setPending, addPending } = usePendingWords(`${topic.id}:writing`)
+  const { pending, setPending, addPending } = usePendingWords(`${topic.id}:writing`, (w) =>
+    knownMeaning(w, exercise?.passage.newWords, vocab.words),
+  )
 
   const show = useCallback(
     (r: { exercise: WritingExercise; notice: string }) => {

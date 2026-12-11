@@ -23,6 +23,38 @@ export function isNewWordToken(token: string, w: NewWord): boolean {
   return token === w.word || token === w.form || containsWord(token, w.word)
 }
 
+/** True if `token` is `word` itself or a regular inflection of it (plural, -ed, -ing, -er, -est, -ly). */
+export function isFormOf(token: string, word: string): boolean {
+  if (token === word) return true
+  const rest = (stem: string) => (token.startsWith(stem) ? token.slice(stem.length) : null)
+  const SUFFIX = /^(s|es|ed|ing|er|est|ly)$/
+  if (word.endsWith('e')) {
+    // care: cares, cared, carer, caring (not "career")
+    return /^(s|d|r|ly)$/.test(rest(word) ?? '') || /^(ing|ed|er|est)$/.test(rest(word.slice(0, -1)) ?? '')
+  }
+  if (/[^aeiou]y$/.test(word) && /^(ies|ied|ier|iest|ily)$/.test(rest(word.slice(0, -1)) ?? '')) return true
+  if (/[^aeiou][aeiou][^aeiouwxy]$/.test(word) && /^(ed|ing|er|est)$/.test(rest(word + word.slice(-1)) ?? ''))
+    return true
+  return SUFFIX.test(rest(word) ?? '')
+}
+
+/**
+ * The passage's own meaning for a token, when it is one of the AI's new words: the learner should
+ * save the meaning shown with the passage, not a dictionary's guess. Returns the word's base form.
+ */
+export function passageMeaning(token: string, words: NewWord[] = []): NewWord | undefined {
+  return words.find((w) => token === w.form || isFormOf(token, w.word))
+}
+
+/** A meaning the app already has for a token: the passage's new words first, then the learner's bank. */
+export function knownMeaning(
+  token: string,
+  newWords: NewWord[] = [],
+  bank: VocabWord[] = [],
+): { word: string; meaning: string } | undefined {
+  return passageMeaning(token, newWords) ?? bank.find((w) => w.meaning && isFormOf(token, w.word))
+}
+
 function escape(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }

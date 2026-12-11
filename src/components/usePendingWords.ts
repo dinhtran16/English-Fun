@@ -25,7 +25,11 @@ interface Stored {
  * The list belongs to one topic and skill (`scope`): it survives a new passage, a page reload and
  * leaving to the home screen, and starts empty when the learner picks another topic or skill.
  */
-export function usePendingWords(scope: string) {
+export function usePendingWords(
+  scope: string,
+  /** A meaning the app already knows for a word (from the passage or the bank), preferred over the dictionary's. */
+  knownMeaning?: (word: string) => { word: string; meaning: string } | undefined,
+) {
   const [stored, setStored] = useDraft<Stored>(PENDING_KEY, { scope, words: [] })
   const pending = stored.scope === scope && Array.isArray(stored.words) ? stored.words : []
 
@@ -44,14 +48,30 @@ export function usePendingWords(scope: string) {
     [scope, setStored],
   )
 
-  /** `meaning` pre-fills the meaning (e.g. from the AI); the dictionary lookup still runs. */
+  /**
+   * `meaning` pre-fills the meaning (e.g. from the AI); otherwise the passage's or the bank's meaning
+   * is used when there is one. The dictionary lookup still runs, for phonetics and examples, but
+   * only fills the meaning when nothing else did.
+   */
   const addPending = (raw: string, meaning = '') => {
-    const word = normalizeWord(raw)
+    let word = normalizeWord(raw)
     if (!word) return
+    if (!meaning) {
+      const known = knownMeaning?.(word)
+      if (known?.meaning) {
+        word = normalizeWord(known.word) || word
+        meaning = known.meaning
+      }
+    }
     setPending((prev) => {
       const found = prev.find((p) => p.word === word)
-      // A word dragged in again moves back to the top, ready to edit.
-      if (found) return [{ ...found, saved: false }, ...prev.filter((p) => p !== found)]
+      // A word dragged in again moves back to the top, ready to edit. A known meaning replaces one
+      // the dictionary filled in, but never one the learner typed.
+      if (found) {
+        const auto = !found.meaning || found.meaning === found.info?.meaning
+        const next = { ...found, saved: false, meaning: meaning && auto ? meaning : found.meaning }
+        return [next, ...prev.filter((p) => p !== found)]
+      }
       return [{ word, status: 'loading', meaning }, ...prev]
     })
   }
