@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { checkSession, fetchAuthConfig, googleSignInUrl, saveLanguage, signOut, takeAuthError, type AuthState } from './auth'
-import { ArrowRight, BookOpen, Library, LogIn, LogOut, PenLine, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, Dices, Library, LogIn, LogOut, PenLine, Shuffle, X } from 'lucide-react'
 import { AuthScreen } from './components/AuthScreen'
 import { LanguagePicker, LanguageSelect } from './components/LanguagePicker'
 import { Mascot } from './components/Mascot'
@@ -288,6 +288,22 @@ export default function App() {
               <div className="section">
                 <div className="eyebrow">{t.home.topic}</div>
                 <div className="topic-grid">
+                  <button
+                    className={`topic-random ${topic?.id === RANDOM_TOPIC.id ? 'selected' : ''}`}
+                    onClick={() => setTopic(RANDOM_TOPIC)}
+                    aria-pressed={topic?.id === RANDOM_TOPIC.id}
+                  >
+                    <span className="random-icon">
+                      <Shuffle size={26} strokeWidth={2} />
+                    </span>
+                    <span className="random-text">
+                      <span className="random-title">{t.home.random}</span>
+                      <span className="random-hint">{t.home.randomHint}</span>
+                    </span>
+                    <span className="random-check" aria-hidden>
+                      {topic?.id === RANDOM_TOPIC.id ? <Check size={18} strokeWidth={3} /> : <Dices size={22} />}
+                    </span>
+                  </button>
                   {TOPICS.map((tp) => (
                     <button
                       key={tp.id}
@@ -301,19 +317,7 @@ export default function App() {
                       {t.topics[tp.id] ?? tp.name}
                     </button>
                   ))}
-                  <button
-                    className={`topic-card ${toneClass(RANDOM_TOPIC.id)} ${topic?.id === RANDOM_TOPIC.id ? 'selected' : ''}`}
-                    onClick={() => setTopic(RANDOM_TOPIC)}
-                    aria-pressed={topic?.id === RANDOM_TOPIC.id}
-                    title={t.home.randomHint}
-                  >
-                    <span className="topic-icon">
-                      <TopicIcon id={RANDOM_TOPIC.id} />
-                    </span>
-                    {t.home.random}
-                  </button>
                 </div>
-                {topic?.id === RANDOM_TOPIC.id && <p className="hint" style={{ marginTop: 10 }}>{t.home.randomHint}</p>}
               </div>
   
               <div className="section">
