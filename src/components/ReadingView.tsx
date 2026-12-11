@@ -1,5 +1,6 @@
 import { Eye, EyeOff, Loader2, RefreshCw, Sparkles, Volume2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { logExercise } from '../activity'
 import { fallbackNotice, generatePassage } from '../ai'
 import { randomPassage } from '../data/passages'
 import { useDraft } from '../persist'
@@ -71,6 +72,12 @@ export function ReadingView({ topic, vocab, settings }: Props) {
         setPassage(builtin(topic.id))
       })
   }, [settings.level, settings.lang, topic, t, bank, setPassage])
+
+  // Each passage shown counts as one reading exercise.
+  const passageId = passage?.id
+  useEffect(() => {
+    if (passageId) logExercise(`reading:${passageId}`)
+  }, [passageId])
 
   const topicName = t.topics[topic.id] ?? topic.name
   if (!passage) {

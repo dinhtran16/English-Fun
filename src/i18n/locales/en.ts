@@ -24,6 +24,8 @@ const en = {
     sports: 'Sports',
     entertainment: 'Films and music',
     environment: 'Environment',
+    money: 'Money and finance',
+    science: 'Science',
   } as Record<string, string>,
   levels: { A2: 'Beginner', B1: 'Intermediate', B2: 'Upper-intermediate', C1: 'Advanced' },
   nav: {
@@ -65,8 +67,42 @@ const en = {
     writingTitle: 'Writing and translation',
     writingText: 'Translate into English and practise the words in your bank',
     pickTopic: 'Pick a topic to begin.',
+    random: 'Random',
+    randomHint: 'Each exercise picks a topic for you.',
     signInForAi:
       'Sign in to get new AI passages at your level and feedback on your writing. Without an account, the app uses built-in passages.',
+  },
+  stats: {
+    title: 'Your progress',
+    activity: 'Activity',
+    less: 'Less',
+    more: 'More',
+    tipActive: (date: string, n: number) => (n ? `${date}: ${n} exercise${n === 1 ? '' : 's'}` : `${date}: opened the app`),
+    tipNone: (date: string) => `${date}: no activity`,
+    days: 'Days active',
+    exercises: 'Exercises done',
+    words: 'Words saved',
+    streak: (n: number) => `${n}-day streak`,
+    levelTitle: 'How you are doing',
+    levelNote: {
+      start: (level: string) => `You are starting at ${level}. Do a few exercises so we can see how you are doing.`,
+      building: (level: string, n: number) => `${level}, and your vocabulary is taking shape (${n} words). Saving 5 words a day makes a real difference.`,
+      steady: (level: string, n: number) => `Steady progress at ${level}: ${n} words is enough to read familiar topics with ease.`,
+      strong: (level: string, n: number, next: string | null) =>
+        next
+          ? `Strong vocabulary for ${level} (${n} words). You could try ${next} for more of a challenge.`
+          : `Strong vocabulary for ${level} (${n} words). Keep reading widely to stay sharp.`,
+      advanced: (level: string, n: number) => `Impressive: ${n} words at ${level}. Focus on natural phrasing in your writing.`,
+    },
+    reviewTip: (pct: number) => `You remember ${pct}% of words in reviews. A short review every day will help them stick.`,
+    cheers: [
+      'Small steps every day add up to big progress.',
+      'Every word you save is one more you can use.',
+      'Mistakes mean you are learning. Keep going!',
+      'Ten minutes today beats an hour someday.',
+      'You are closer to fluent than you were yesterday.',
+      'Read a little, write a little, smile a lot.',
+    ],
   },
   practice: {
     aiBadge: 'AI',

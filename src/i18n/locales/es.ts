@@ -20,6 +20,8 @@ const es: Messages = {
     sports: 'Deportes',
     entertainment: 'Cine y música',
     environment: 'Medio ambiente',
+    money: 'Dinero y finanzas',
+    science: 'Ciencia',
   },
   levels: { A2: 'Básico', B1: 'Intermedio', B2: 'Intermedio alto', C1: 'Avanzado' },
   nav: { practice: 'Practicar', current: 'Ejercicio actual', vocab: 'Mis palabras', signIn: 'Iniciar sesión', signOut: 'Cerrar sesión' },
@@ -38,6 +40,8 @@ const es: Messages = {
     writingTitle: 'Escritura y traducción',
     writingText: 'Traduce al inglés y practica las palabras de tu lista',
     pickTopic: 'Elige un tema para empezar.',
+    random: 'Aleatorio',
+    randomHint: 'Cada ejercicio elige un tema por ti.',
     signInForAi:
       'Inicia sesión para que la IA cree textos nuevos a tu nivel y corrija lo que escribes. Sin cuenta, la app usa textos incluidos.',
   },
@@ -51,6 +55,38 @@ const es: Messages = {
     copied: 'Copiado',
     email: 'Correo',
     more: 'Más',
+  },
+  stats: {
+    title: 'Tu progreso',
+    activity: 'Actividad',
+    less: 'Menos',
+    more: 'Más',
+    tipActive: (date, n) => (n ? `${date}: ${n} ejercicio${n === 1 ? '' : 's'}` : `${date}: abriste la app`),
+    tipNone: (date) => `${date}: sin actividad`,
+    days: 'Días activos',
+    exercises: 'Ejercicios hechos',
+    words: 'Palabras guardadas',
+    streak: (n) => `Racha de ${n} días`,
+    levelTitle: 'Cómo vas',
+    levelNote: {
+      start: (level) => `Empiezas en ${level}. Haz algunos ejercicios para ver cómo vas.`,
+      building: (level, n) => `${level}, y tu vocabulario va tomando forma (${n} palabras). Guardar 5 palabras al día marca la diferencia.`,
+      steady: (level, n) => `Avanzas bien en ${level}: ${n} palabras bastan para leer temas conocidos con soltura.`,
+      strong: (level, n, next) =>
+        next
+          ? `Buen vocabulario para ${level} (${n} palabras). Podrías probar ${next} para un reto mayor.`
+          : `Buen vocabulario para ${level} (${n} palabras). Sigue leyendo de todo para mantenerte en forma.`,
+      advanced: (level, n) => `Impresionante: ${n} palabras en ${level}. Céntrate en expresarte con naturalidad al escribir.`,
+    },
+    reviewTip: (pct) => `Recuerdas el ${pct}% de las palabras al repasar. Un repaso corto cada día ayuda a fijarlas.`,
+    cheers: [
+      'Pasos pequeños cada día suman un gran progreso.',
+      'Cada palabra que guardas es una más que puedes usar.',
+      'Equivocarse es aprender. ¡Sigue así!',
+      'Diez minutos hoy valen más que una hora algún día.',
+      'Hoy estás más cerca de la fluidez que ayer.',
+      'Lee un poco, escribe un poco y sonríe mucho.',
+    ],
   },
   practice: { aiBadge: 'IA', builtinBadge: 'Incluido', aiFailed: 'La IA tuvo un problema.', usingBuiltin: 'Usamos un texto incluido.' },
   newWords: {
@@ -288,6 +324,14 @@ const es: Messages = {
       'Cada año, millones de toneladas de plástico acaban en ríos y océanos, donde dañan a peces, aves y otros animales. El plástico puede tardar cientos de años en descomponerse. Por suerte, pequeños cambios en nuestros hábitos diarios pueden ayudar. Llevar una botella de agua reutilizable, rechazar las pajitas de plástico y reciclar correctamente son pasos sencillos. Cuando muchas personas hacen estos cambios juntas, el impacto en el medio ambiente es considerable.',
     'environment-2':
       'Algunas ciudades están encontrando formas creativas de ser más verdes. Plantan árboles en las calles con mucho tráfico, construyen parques en antiguos terrenos industriales y crean carriles seguros para bicicletas. Estos proyectos reducen la contaminación del aire y ayudan a que las calles estén más frescas durante los veranos calurosos. Los vecinos también se benefician de otras maneras: los espacios verdes animan a la gente a hacer ejercicio, a conocer a sus vecinos y a pasar más tiempo al aire libre.',
+    'money-1':
+      'Cuando Lan empezó su primer trabajo, le costaba ahorrar dinero. Al final de cada mes, su sueldo parecía desaparecer. Entonces decidió fijarse un objetivo claro: un viaje a Japón al año siguiente. Abrió una cuenta de ahorro aparte y transfería una pequeña cantidad cada día de pago. También anotaba sus gastos diarios en una aplicación. En menos de un año, tenía dinero suficiente para el viaje y un nuevo hábito para toda la vida.',
+    'money-2':
+      'En muchos países, la gente paga en efectivo cada vez menos. Los monederos móviles y las tarjetas sin contacto hacen que comprar sea rápido y cómodo. Sin embargo, a algunas personas les preocupa que los pagos digitales hagan demasiado fácil gastar de más, porque no sienten que el dinero sale de sus manos. Los asesores financieros recomiendan revisar el saldo con regularidad y fijar un presupuesto mensual, sea cual sea la forma de pago que elijas.',
+    'science-1':
+      'La luz del sol parece blanca, pero en realidad es una mezcla de muchos colores. Cuando la luz solar entra en la atmósfera, choca con diminutas partículas de gas. La luz azul viaja en ondas más cortas que la luz roja, por lo que se dispersa en todas direcciones con mucha más fuerza. Por eso vemos luz azul llegar desde todas partes del cielo. Al atardecer, la luz debe atravesar más aire, así que casi todo el azul se dispersa y el cielo se vuelve naranja y rojo.',
+    'science-2':
+      'Durante décadas, los científicos han enviado robots a explorar Marte. Estos vehículos toman fotografías, estudian rocas y buscan señales de que alguna vez fluyó agua sobre la superficie del planeta. Algunos de sus descubrimientos sugieren que Marte era más cálido y húmedo hace miles de millones de años. Las agencias espaciales esperan enviar astronautas allí algún día, pero el viaje duraría varios meses y plantearía enormes desafíos.',
   },
 }
 

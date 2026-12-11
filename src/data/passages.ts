@@ -14,7 +14,17 @@ export const TOPICS: Topic[] = [
   { id: 'sports', name: 'Sports', emoji: '🏆', tone: 'lime' },
   { id: 'entertainment', name: 'Films and music', emoji: '🎬', tone: 'fuchsia' },
   { id: 'environment', name: 'Environment', emoji: '🌿', tone: 'green' },
+  { id: 'money', name: 'Money and finance', emoji: '💰', tone: 'yellow' },
+  { id: 'science', name: 'Science and discovery', emoji: '🔬', tone: 'sky' },
 ]
+
+/** Not a topic: picking it starts each exercise with a topic chosen at random. */
+export const RANDOM_TOPIC: Topic = { id: 'random', name: 'Random', emoji: '🎲', tone: 'slate' }
+
+export const randomTopic = (excludeId?: string): Topic => {
+  const pool = TOPICS.filter((t) => t.id !== excludeId)
+  return pool[Math.floor(Math.random() * pool.length)]
+}
 
 export const PASSAGES: (Passage & { vi: string })[] = [
   {
@@ -205,6 +215,34 @@ export const PASSAGES: (Passage & { vi: string })[] = [
     title: 'A Greener City',
     en: 'Some cities are finding creative ways to become greener. They plant trees along busy roads, build parks on old industrial land and create safe lanes for bicycles. These projects reduce air pollution and help to keep streets cooler during hot summers. Residents also benefit in other ways: green spaces encourage people to exercise, meet their neighbors and spend more time outdoors.',
     vi: 'Một số thành phố đang tìm ra những cách sáng tạo để trở nên xanh hơn. Họ trồng cây dọc các con đường đông đúc, xây công viên trên những khu đất công nghiệp cũ và làm làn đường an toàn cho xe đạp. Những dự án này giúp giảm ô nhiễm không khí và giữ cho đường phố mát hơn trong những mùa hè nóng bức. Cư dân cũng được hưởng lợi theo những cách khác: không gian xanh khuyến khích mọi người tập thể dục, gặp gỡ hàng xóm và dành nhiều thời gian ở ngoài trời hơn.',
+  },
+  {
+    id: 'money-1',
+    topicId: 'money',
+    title: 'Saving for a Goal',
+    en: 'When Lan started her first job, she found it hard to save money. At the end of each month, her salary seemed to disappear. Then she decided to set a clear goal: a trip to Japan the following year. She opened a separate savings account and transferred a small amount every payday. She also tracked her daily spending in an app. Within a year, she had enough money for the trip and a new habit for life.',
+    vi: 'Khi Lan bắt đầu công việc đầu tiên, cô thấy rất khó để tiết kiệm tiền. Cuối mỗi tháng, tiền lương của cô dường như biến mất. Sau đó, cô quyết định đặt ra một mục tiêu rõ ràng: một chuyến đi Nhật Bản vào năm sau. Cô mở một tài khoản tiết kiệm riêng và chuyển một khoản nhỏ vào mỗi ngày nhận lương. Cô cũng ghi lại chi tiêu hằng ngày trong một ứng dụng. Trong vòng một năm, cô đã có đủ tiền cho chuyến đi và một thói quen mới cho cả cuộc đời.',
+  },
+  {
+    id: 'money-2',
+    topicId: 'money',
+    title: 'Cash or Card?',
+    en: 'In many countries, people are paying with cash less and less often. Mobile wallets and contactless cards make shopping fast and convenient. However, some people worry that digital payments make it too easy to overspend, because they do not feel the money leaving their hands. Financial advisers suggest checking your balance regularly and setting a monthly budget, whichever way you choose to pay.',
+    vi: 'Ở nhiều quốc gia, mọi người ngày càng ít trả bằng tiền mặt. Ví điện tử và thẻ không tiếp xúc giúp việc mua sắm nhanh chóng và tiện lợi. Tuy nhiên, một số người lo rằng thanh toán điện tử khiến việc tiêu quá tay trở nên quá dễ dàng, vì họ không cảm thấy tiền rời khỏi tay mình. Các chuyên gia tài chính khuyên nên kiểm tra số dư thường xuyên và đặt ngân sách hằng tháng, dù bạn chọn cách thanh toán nào.',
+  },
+  {
+    id: 'science-1',
+    topicId: 'science',
+    title: 'Why the Sky Is Blue',
+    en: 'Sunlight looks white, but it is actually a mixture of many colors. When sunlight enters the atmosphere, it hits tiny particles of gas. Blue light travels in shorter waves than red light, so it is scattered in every direction much more strongly. As a result, we see blue light coming from all parts of the sky. At sunset, the light must travel through more air, so most of the blue is scattered away and the sky turns orange and red.',
+    vi: 'Ánh sáng mặt trời trông có màu trắng, nhưng thực ra nó là hỗn hợp của nhiều màu. Khi ánh sáng mặt trời đi vào bầu khí quyển, nó va vào những hạt khí rất nhỏ. Ánh sáng xanh lam truyền đi bằng những bước sóng ngắn hơn ánh sáng đỏ, nên nó bị tán xạ ra mọi hướng mạnh hơn nhiều. Vì vậy, chúng ta thấy ánh sáng xanh đến từ mọi phía của bầu trời. Lúc hoàng hôn, ánh sáng phải đi qua nhiều không khí hơn, nên phần lớn ánh sáng xanh bị tán xạ mất và bầu trời chuyển sang màu cam và đỏ.',
+  },
+  {
+    id: 'science-2',
+    topicId: 'science',
+    title: 'Exploring Mars',
+    en: 'For decades, scientists have sent robots to explore Mars. These rovers take photographs, study rocks and search for signs that water once flowed on the planet’s surface. Some of their discoveries suggest that Mars was warmer and wetter billions of years ago. Space agencies now hope to send astronauts there one day, but the journey would take several months and present enormous challenges.',
+    vi: 'Trong nhiều thập kỷ, các nhà khoa học đã gửi robot đi khám phá sao Hỏa. Những xe tự hành này chụp ảnh, nghiên cứu đá và tìm kiếm dấu hiệu cho thấy nước từng chảy trên bề mặt hành tinh. Một số phát hiện của chúng cho thấy sao Hỏa từng ấm hơn và ẩm ướt hơn từ hàng tỷ năm trước. Các cơ quan vũ trụ hiện hy vọng một ngày nào đó sẽ đưa phi hành gia lên đó, nhưng chuyến đi sẽ mất vài tháng và đặt ra những thách thức vô cùng lớn.',
   },
 ]
 

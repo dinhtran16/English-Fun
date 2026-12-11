@@ -94,6 +94,12 @@ const SCHEMA = [
     email TEXT,
     created_at INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS activity_days (
+    username TEXT NOT NULL,
+    day TEXT NOT NULL,
+    exercises INTEGER NOT NULL,
+    PRIMARY KEY (username, day)
+  )`,
   `CREATE TABLE IF NOT EXISTS rate_limits (
     key TEXT PRIMARY KEY,
     window_start INTEGER NOT NULL,

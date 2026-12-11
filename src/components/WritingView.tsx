@@ -1,6 +1,7 @@
 import { Check, Loader2, RefreshCw, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { celebrate } from '../mascot'
+import { logExercise } from '../activity'
 import { AiUnavailable, fallbackNotice, generatePassage, gradeTranslation, type Feedback } from '../ai'
 import {
   buildExercise,
@@ -100,6 +101,7 @@ export function WritingView({ topic, vocab, settings }: Props) {
 
   const check = async () => {
     setChecked(true)
+    logExercise(`writing:${passage.id}`)
     if (usedWords.length) vocab.markPracticed(usedWords)
     if (!settings.aiEnabled) return
     setGrading(true)

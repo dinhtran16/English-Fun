@@ -20,6 +20,8 @@ const id: Messages = {
     sports: 'Olahraga',
     entertainment: 'Film dan musik',
     environment: 'Lingkungan',
+    money: 'Uang dan keuangan',
+    science: 'Sains',
   },
   levels: { A2: 'Dasar', B1: 'Menengah', B2: 'Menengah atas', C1: 'Mahir' },
   nav: { practice: 'Latihan', current: 'Latihan saat ini', vocab: 'Kosakataku', signIn: 'Masuk', signOut: 'Keluar' },
@@ -38,6 +40,8 @@ const id: Messages = {
     writingTitle: 'Menulis dan menerjemahkan',
     writingText: 'Terjemahkan ke bahasa Inggris dan latih kata-kata di daftarmu',
     pickTopic: 'Pilih topik untuk mulai.',
+    random: 'Acak',
+    randomHint: 'Setiap latihan memilihkan topik untukmu.',
     signInForAi:
       'Masuk agar AI membuat bacaan baru sesuai tingkatmu dan menilai tulisanmu. Tanpa akun, aplikasi memakai bacaan bawaan.',
   },
@@ -51,6 +55,38 @@ const id: Messages = {
     copied: 'Tersalin',
     email: 'Email',
     more: 'Lainnya',
+  },
+  stats: {
+    title: 'Kemajuanmu',
+    activity: 'Aktivitas',
+    less: 'Sedikit',
+    more: 'Banyak',
+    tipActive: (date, n) => (n ? `${date}: ${n} latihan` : `${date}: membuka aplikasi`),
+    tipNone: (date) => `${date}: tidak ada aktivitas`,
+    days: 'Hari aktif',
+    exercises: 'Latihan selesai',
+    words: 'Kata tersimpan',
+    streak: (n) => `${n} hari berturut-turut`,
+    levelTitle: 'Perkembanganmu',
+    levelNote: {
+      start: (level) => `Kamu mulai di level ${level}. Kerjakan beberapa latihan agar kami bisa melihat perkembanganmu.`,
+      building: (level, n) => `Level ${level}, dan kosakatamu mulai terbentuk (${n} kata). Menyimpan 5 kata sehari membuat perbedaan nyata.`,
+      steady: (level, n) => `Kemajuan yang stabil di ${level}: ${n} kata cukup untuk membaca topik yang akrab dengan nyaman.`,
+      strong: (level, n, next) =>
+        next
+          ? `Kosakata yang kuat untuk ${level} (${n} kata). Coba ${next} untuk tantangan lebih.`
+          : `Kosakata yang kuat untuk ${level} (${n} kata). Terus membaca beragam topik agar tetap tajam.`,
+      advanced: (level, n) => `Mengesankan: ${n} kata di level ${level}. Sekarang fokuslah pada ungkapan yang alami saat menulis.`,
+    },
+    reviewTip: (pct) => `Kamu mengingat ${pct}% kata saat mengulang. Mengulang sebentar setiap hari membantu kata lebih melekat.`,
+    cheers: [
+      'Langkah kecil setiap hari menjadi kemajuan besar.',
+      'Setiap kata yang kamu simpan adalah satu kata lagi yang bisa kamu pakai.',
+      'Salah berarti sedang belajar. Terus semangat!',
+      'Sepuluh menit hari ini lebih baik daripada satu jam suatu hari nanti.',
+      'Hari ini kamu lebih dekat ke fasih daripada kemarin.',
+      'Baca sedikit, tulis sedikit, banyak tersenyum.',
+    ],
   },
   practice: { aiBadge: 'AI', builtinBadge: 'Bawaan', aiFailed: 'AI mengalami masalah.', usingBuiltin: 'Memakai bacaan bawaan.' },
   newWords: {
@@ -288,6 +324,14 @@ const id: Messages = {
       'Setiap tahun, jutaan ton plastik berakhir di sungai dan lautan, tempat plastik itu membahayakan ikan, burung, dan hewan lainnya. Plastik bisa membutuhkan ratusan tahun untuk terurai. Untungnya, perubahan kecil dalam kebiasaan sehari-hari dapat membantu. Membawa botol minum isi ulang, menolak sedotan plastik, dan memilah sampah dengan benar adalah langkah sederhana. Jika banyak orang melakukan perubahan ini bersama-sama, dampaknya terhadap lingkungan akan terasa besar.',
     'environment-2':
       'Beberapa kota menemukan cara kreatif untuk menjadi lebih hijau. Mereka menanam pohon di sepanjang jalan yang ramai, membangun taman di bekas lahan industri, dan membuat jalur sepeda yang aman. Proyek-proyek ini mengurangi polusi udara dan membantu menjaga jalanan tetap sejuk saat musim panas. Warga juga mendapat manfaat lain: ruang hijau mendorong orang untuk berolahraga, berkenalan dengan tetangga, dan lebih banyak menghabiskan waktu di luar ruangan.',
+    'money-1':
+      'Saat Lan mulai bekerja untuk pertama kalinya, ia merasa sulit menabung. Setiap akhir bulan, gajinya seolah lenyap. Lalu ia memutuskan untuk menetapkan tujuan yang jelas: perjalanan ke Jepang tahun berikutnya. Ia membuka rekening tabungan terpisah dan mentransfer sejumlah kecil uang setiap hari gajian. Ia juga mencatat pengeluaran hariannya di sebuah aplikasi. Dalam waktu setahun, ia punya cukup uang untuk perjalanan itu dan kebiasaan baru seumur hidup.',
+    'money-2':
+      'Di banyak negara, orang semakin jarang membayar dengan uang tunai. Dompet digital dan kartu nirsentuh membuat belanja jadi cepat dan praktis. Namun, sebagian orang khawatir pembayaran digital membuat kita terlalu mudah berbelanja berlebihan, karena kita tidak merasakan uang keluar dari tangan. Penasihat keuangan menyarankan untuk rutin memeriksa saldo dan menetapkan anggaran bulanan, apa pun cara bayar yang kamu pilih.',
+    'science-1':
+      'Cahaya matahari tampak putih, tetapi sebenarnya merupakan campuran banyak warna. Saat masuk ke atmosfer, cahaya matahari menabrak partikel gas yang sangat kecil. Cahaya biru merambat dalam gelombang yang lebih pendek daripada cahaya merah, sehingga dihamburkan ke segala arah jauh lebih kuat. Karena itu, kita melihat cahaya biru datang dari seluruh penjuru langit. Saat matahari terbenam, cahaya harus melewati lebih banyak udara, sehingga sebagian besar warna biru terhambur dan langit berubah jingga dan merah.',
+    'science-2':
+      'Selama puluhan tahun, para ilmuwan telah mengirim robot untuk menjelajahi Mars. Kendaraan penjelajah ini mengambil foto, meneliti batuan, dan mencari tanda bahwa air pernah mengalir di permukaan planet itu. Beberapa temuan mereka menunjukkan bahwa Mars dulu lebih hangat dan lebih basah miliaran tahun lalu. Badan antariksa kini berharap suatu hari dapat mengirim astronaut ke sana, tetapi perjalanannya akan memakan waktu beberapa bulan dan menghadirkan tantangan yang sangat besar.',
   },
 }
 

@@ -1,7 +1,7 @@
 /**
  * Builds the mascot models in public/models/: mascot.glb (a round owl reading a book) and
  * mascot-<topic>.glb, the same owl with an item for each topic (chef's hat, graduation cap...).
- * Run: node scripts/make-mascot.mjs
+ * Run: node scripts/make-mascot.mjs [topic ...]
  * Materials named "Accent" are recolored by the app to the selected topic's color.
  * Animations: "Idle" (loops) and "Hop" (played once to celebrate).
  */
@@ -288,6 +288,58 @@ const ITEMS = {
     }
     root.add(pot)
   },
+  // A piggy bank and a stack of gold coins
+  money(bird, root) {
+    const pig = new THREE.Group()
+    pig.name = 'PiggyBank'
+    pig.position.set(1.15, -0.72, 0.4)
+    pig.rotation.y = -0.6
+    mesh(pig, 'PigBody', sphere(0.3, 20, 14), M.pink, [0, 0, 0], [0, 0, 0], [1.2, 1, 1])
+    mesh(pig, 'PigSnout', cyl(0.1, 0.1, 0.08, 16), M.pink, [0, 0, 0.34], [Math.PI / 2, 0, 0])
+    for (const s of [-1, 1]) {
+      mesh(pig, `PigNostril${s}`, sphere(0.022, 8, 6), M.dark, [0.035 * s, 0, 0.385])
+      mesh(pig, `PigEye${s}`, sphere(0.035, 10, 6), M.dark, [0.12 * s, 0.1, 0.27])
+      mesh(pig, `PigEar${s}`, new THREE.ConeGeometry(0.07, 0.12, 10), M.pink, [0.14 * s, 0.27, 0.08], [0, 0, -0.4 * s])
+    }
+    for (const [i, [x, z]] of [[-0.18, -0.14], [0.18, -0.14], [-0.18, 0.14], [0.18, 0.14]].entries()) {
+      mesh(pig, `PigLeg${i}`, cyl(0.05, 0.05, 0.12, 10), M.pink, [x, -0.28, z])
+    }
+    mesh(pig, 'PigSlot', box(0.16, 0.02, 0.04), M.dark, [0, 0.3, 0])
+    mesh(pig, 'PigCoin', cyl(0.1, 0.1, 0.03, 20), M.gold, [0, 0.38, 0], [0, 0, Math.PI / 2])
+    root.add(pig)
+    const stack = new THREE.Group()
+    stack.name = 'Coins'
+    stack.position.set(-1.1, -0.28, 0.5)
+    for (let i = 0; i < 4; i++) mesh(stack, `Coin${i}`, cyl(0.15, 0.15, 0.05, 24), M.gold, [(i % 2) * 0.02, i * 0.055, 0])
+    bird.add(stack)
+  },
+  // Safety goggles, a flask of blue liquid and an atom above the head
+  science(bird) {
+    glasses(bird, M.accent, [M.cyan, M.cyan])
+    const flask = new THREE.Group()
+    flask.name = 'Flask'
+    flask.position.set(1.1, -0.3, 0.45)
+    flask.rotation.z = 0.2
+    mesh(flask, 'FlaskBody', new THREE.ConeGeometry(0.22, 0.32, 24), M.white, [0, 0, 0])
+    mesh(flask, 'FlaskLiquid', new THREE.ConeGeometry(0.2, 0.18, 24), M.cyan, [0, -0.07, 0])
+    mesh(flask, 'FlaskNeck', cyl(0.06, 0.06, 0.18, 14), M.white, [0, 0.24, 0])
+    mesh(flask, 'FlaskRim', torus(0.065, 0.02), M.white, [0, 0.33, 0], [Math.PI / 2, 0, 0])
+    for (const [i, y] of [0.45, 0.58].entries()) mesh(flask, `Bubble${i}`, sphere(0.035 - i * 0.008, 10, 6), M.cyan, [0.02 * (i ? -1 : 1), y, 0])
+    bird.add(flask)
+    const atom = new THREE.Group()
+    atom.name = 'Atom'
+    atom.position.set(0, 1.32, 0)
+    mesh(atom, 'Nucleus', sphere(0.09, 14, 10), M.red)
+    for (const [i, rot] of [[Math.PI / 2, 0, 0], [Math.PI / 2, Math.PI / 3, 0], [Math.PI / 2, -Math.PI / 3, 0]].entries()) {
+      const ring = new THREE.Group()
+      ring.name = `Orbit${i}`
+      ring.rotation.set(0, rot[1], 0)
+      mesh(ring, `OrbitRing${i}`, torus(0.28, 0.018, Math.PI * 2, 40), M.accent, [0, 0, 0], [0.35, 0, 0], [1, 0.45, 1])
+      mesh(ring, `Electron${i}`, sphere(0.035, 10, 6), M.cyan, [0.28, 0, 0])
+      atom.add(ring)
+    }
+    bird.add(atom)
+  },
 }
 const NO_TUFTS = new Set(['travel', 'education', 'food'])
 
@@ -328,6 +380,8 @@ function exportGlb(file, topic) {
   )
 }
 
+// Pass topic ids to rebuild only those models (e.g. `node scripts/make-mascot.mjs money science`).
+const only = process.argv.slice(2)
 mkdirSync('public/models', { recursive: true })
-await exportGlb('public/models/mascot.glb', null)
-for (const topic of Object.keys(ITEMS)) await exportGlb(`public/models/mascot-${topic}.glb`, topic)
+if (!only.length) await exportGlb('public/models/mascot.glb', null)
+for (const topic of only.length ? only : Object.keys(ITEMS)) await exportGlb(`public/models/mascot-${topic}.glb`, topic)

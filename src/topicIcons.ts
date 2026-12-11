@@ -3,12 +3,15 @@ import {
   Briefcase,
   Clapperboard,
   Cpu,
+  FlaskConical,
   GraduationCap,
   HeartPulse,
   House,
   Leaf,
+  PiggyBank,
   Plane,
   ShoppingBag,
+  Shuffle,
   Tag,
   Trophy,
   Users,
@@ -30,6 +33,9 @@ export const TOPIC_ICONS: Record<string, LucideIcon> = {
   sports: Trophy,
   entertainment: Clapperboard,
   environment: Leaf,
+  money: PiggyBank,
+  science: FlaskConical,
+  random: Shuffle,
 }
 
 export const topicIconFor = (id: string): LucideIcon => TOPIC_ICONS[id] ?? Tag

@@ -219,6 +219,8 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2
 .tone-lime { --tone: #4d7c0f; }
 .tone-fuchsia { --tone: #c026d3; }
 .tone-green { --tone: #15803d; }
+.tone-yellow { --tone: #a16207; }
+.tone-sky { --tone: #0284c7; }
 .tone-slate { --tone: #475467; }
 @media (prefers-color-scheme: dark) {
   .tone-blue { --tone: #60a5fa; }
@@ -233,6 +235,8 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2
   .tone-lime { --tone: #a3e635; }
   .tone-fuchsia { --tone: #e879f9; }
   .tone-green { --tone: #4ade80; }
+  .tone-yellow { --tone: #facc15; }
+  .tone-sky { --tone: #38bdf8; }
   .tone-slate { --tone: #94a0b4; }
 }
 
