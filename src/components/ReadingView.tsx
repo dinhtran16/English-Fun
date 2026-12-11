@@ -6,7 +6,7 @@ import { randomPassage } from '../data/passages'
 import { useDraft } from '../persist'
 import { speak } from '../dictionary'
 import { useI18n, useTranslationOf } from '../i18n'
-import { isNewWordToken } from '../exercise'
+import { isNewWordToken, knownMeaning } from '../exercise'
 import type { VocabStore } from '../storage'
 import type { Passage, PracticeSettings, Topic } from '../types'
 import { TopicIcon } from './icons'
@@ -37,7 +37,9 @@ export function ReadingView({ topic, vocab, settings }: Props) {
   const [translation, setTranslation] = useDraft('reading:translation', '')
   const [showRef, setShowRef] = useDraft('reading:showRef', false)
   const started = useRef(passage !== null)
-  const { pending, setPending, addPending } = usePendingWords(`${topic.id}:reading`)
+  const { pending, setPending, addPending } = usePendingWords(`${topic.id}:reading`, (w) =>
+    knownMeaning(w, passage?.newWords, vocab.words),
+  )
   // Sent so the AI picks new words the learner doesn't have yet.
   const bank = vocab.words
 
