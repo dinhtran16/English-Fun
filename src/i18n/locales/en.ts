@@ -39,7 +39,7 @@ const en = {
     button: 'Share',
     title: 'Share English Fun',
     hint: 'Send the link to friends who are learning English too.',
-    text: 'I practise English reading and writing with English Fun. Free to try:',
+    text: 'I practise English reading and writing with English Fun. It’s free:',
     link: 'Link',
     copy: 'Copy link',
     copied: 'Copied',

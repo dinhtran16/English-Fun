@@ -3,7 +3,7 @@
  * as static files. The React app itself lives under /app/.
  * Used by the `site-pages` plugin in vite.config.ts, both for `vite build` and the dev server.
  */
-import { BookOpen, Library, PenLine, Sparkles } from 'lucide-react'
+import { BookOpen, CalendarCheck, Library, PenLine, Shuffle, Sparkles } from 'lucide-react'
 import { PASSAGES, TOPICS } from '../src/data/passages.ts'
 import type { Messages } from '../src/i18n/locales/en.ts'
 import de from '../src/i18n/locales/de.ts'
@@ -45,7 +45,7 @@ function home(h: HomeCopy): string {
   const path = homePath(h)
   /** Screenshots of the app in the page's language (English has no app language, so it shows Spanish). */
   const shot = isVi ? '' : `-${h.code === 'en' ? 'es' : h.code}`
-  const features = [BookOpen, PenLine, Library].map((ic, i) => ({ ic, title: h.features[i][0], text: h.features[i][1] }))
+  const features = [BookOpen, PenLine, Sparkles, Library, CalendarCheck, Shuffle].map((ic, i) => ({ ic, title: h.features[i][0], text: h.features[i][1] }))
   const schema = [
     {
       '@context': 'https://schema.org',
@@ -79,13 +79,21 @@ function home(h: HomeCopy): string {
   ]
   const names = LOCALES[h.code].topics
   const topicCards = isVi
-    ? TOPIC_PAGES.map(
-        (t) => `<a class="card topic-card ${toneClass(t.id)}" href="${topicPath(t)}">
+    ? TOPICS.map((tp) => {
+        // Topics with their own vocabulary page link there; the rest open the app on that topic.
+        const t = TOPIC_PAGES.find((p) => p.id === tp.id)
+        return t
+          ? `<a class="card topic-card ${toneClass(t.id)}" href="${topicPath(t)}">
             <span class="topic-icon">${topicIcon(t.id)}</span>
             <span class="topic-name">${t.name}</span>
             <span class="muted small">${t.words.length} từ mẫu</span>
-          </a>`,
-      )
+          </a>`
+          : `<a class="card topic-card ${toneClass(tp.id)}" href="${tryHref}&amp;topic=${tp.id}&amp;skill=reading">
+            <span class="topic-icon">${topicIcon(tp.id)}</span>
+            <span class="topic-name">${esc(names[tp.id] ?? tp.name)}</span>
+            <span class="muted small">Luyện ngay</span>
+          </a>`
+      })
     : TOPICS.map(
         (t) => `<a class="card topic-card ${toneClass(t.id)}" href="${tryHref}&amp;topic=${t.id}&amp;skill=reading">
             <span class="topic-icon">${topicIcon(t.id)}</span>
@@ -100,13 +108,13 @@ function home(h: HomeCopy): string {
             <h1>${esc(h.h1)}</h1>
             <p class="lead">${esc(h.lead)}</p>
             <div class="row">
-              <a class="btn primary lg" href="${tryHref}">${esc(h.tryFree)}</a>
+              <a class="btn primary lg" href="${tryHref}">${esc(h.start)}</a>
               <a class="btn lg" href="/app/">${esc(h.chrome.signIn)}</a>
             </div>
             <p class="muted small">${esc(h.runs)}</p>
           </div>
           <figure class="shot hero-shot">
-            <img src="/img/doc-hieu${shot}.jpg" width="1280" height="800" alt="${esc(h.heroAlt)}" fetchpriority="high" />
+            <img src="/img/trang-chu${shot}.jpg" width="1280" height="800" alt="${esc(h.heroAlt)}" fetchpriority="high" />
           </figure>
         </div>
       </section>
@@ -127,7 +135,7 @@ function home(h: HomeCopy): string {
       </section>
 
       <section class="wrap section split-media">
-        <figure class="shot"><img src="/img/viet-dich${shot}.jpg" width="1280" height="800" loading="lazy" alt="${esc(h.writeAlt)}" /></figure>
+        <figure class="shot"><img src="/img/doc-hieu${shot}.jpg" width="1280" height="800" loading="lazy" alt="${esc(h.readAlt)}" /></figure>
         <div>
           <h2 class="section-title left">${esc(h.stepsTitle)}</h2>
           <ol class="steps">
@@ -164,7 +172,7 @@ ${
       </section>
 
       <div class="wrap section">
-        ${cta(esc(h.ctaTitle), esc(h.ctaText), tryHref, esc(h.tryFree))}
+        ${cta(esc(h.ctaTitle), esc(h.ctaText), tryHref, esc(h.start))}
       </div>`
   return page({ path, title: h.title, description: h.description, schema, home: h, translated: true }, body)
 }

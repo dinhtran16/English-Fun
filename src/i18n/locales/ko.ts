@@ -49,7 +49,7 @@ const ko: Messages = {
     button: '공유',
     title: 'English Fun 공유하기',
     hint: '영어를 공부하는 친구에게 링크를 보내 보세요.',
-    text: 'English Fun으로 영어 읽기와 쓰기를 연습하고 있어요. 무료로 사용해 보세요:',
+    text: 'English Fun으로 영어 읽기와 쓰기를 연습하고 있어요. 무료로 이용할 수 있어요:',
     link: '링크',
     copy: '링크 복사',
     copied: '복사됨',

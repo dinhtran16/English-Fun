@@ -223,7 +223,7 @@ export function breadcrumbs(items: { name: string; path: string }[]) {
   return { html, schema }
 }
 
-export function cta(title: string, text: string, href = TRY_URL, label = VI.tryFree) {
+export function cta(title: string, text: string, href = TRY_URL, label = VI.start) {
   return `<section class="cta">
         <div>
           <h2>${title}</h2>
