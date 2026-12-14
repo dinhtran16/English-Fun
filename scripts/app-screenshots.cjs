@@ -1,7 +1,8 @@
-// Takes the app screenshots used on the home pages (public/img/doc-hieu-<lang>.jpg, viet-dich-<lang>.jpg).
+// Takes the reading screenshots used on the home pages (public/img/doc-hieu-<lang>.jpg). It also saves a writing
+// screen (viet-dich-<lang>.jpg), which the pages don't use at the moment. The hero shots come from home-screenshots.cjs.
 // Usage: npm run cf:dev (in another terminal), then: node scripts/app-screenshots.cjs <out-dir> [lang]
 // Shots are 1360x850 so long menu labels fit; resize them to 1280x800 JPEG before copying into public/img/
-// (vi keeps the plain names doc-hieu.jpg / viet-dich.jpg). Dictionary and translation calls are mocked.
+// (vi keeps the plain name doc-hieu.jpg). Dictionary and translation calls are mocked.
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
 const ONLY = process.argv[3];

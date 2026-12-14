@@ -49,7 +49,7 @@ const de: Messages = {
     button: 'Teilen',
     title: 'English Fun teilen',
     hint: 'Schick den Link an Freunde, die auch Englisch lernen.',
-    text: 'Ich übe Lesen und Schreiben auf Englisch mit English Fun. Kostenlos ausprobieren:',
+    text: 'Ich übe Lesen und Schreiben auf Englisch mit English Fun. Komplett kostenlos:',
     link: 'Link',
     copy: 'Link kopieren',
     copied: 'Kopiert',

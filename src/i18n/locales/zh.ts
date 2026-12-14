@@ -48,7 +48,7 @@ const zh: Messages = {
     button: '分享',
     title: '分享 English Fun',
     hint: '把链接发给同样在学英语的朋友。',
-    text: '我在用 English Fun 练习英语阅读和写作，可以免费试用：',
+    text: '我在用 English Fun 练习英语阅读和写作，完全免费：',
     link: '链接',
     copy: '复制链接',
     copied: '已复制',

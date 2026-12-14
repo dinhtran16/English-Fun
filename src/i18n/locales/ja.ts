@@ -49,7 +49,7 @@ const ja: Messages = {
     button: '共有',
     title: 'English Fun を共有',
     hint: '英語を学んでいる友だちにリンクを送りましょう。',
-    text: 'English Fun で英語のリーディングとライティングを練習しています。無料で試せます：',
+    text: 'English Fun で英語のリーディングとライティングを練習しています。無料で使えます：',
     link: 'リンク',
     copy: 'リンクをコピー',
     copied: 'コピーしました',

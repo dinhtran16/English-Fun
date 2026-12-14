@@ -49,7 +49,7 @@ const id: Messages = {
     button: 'Bagikan',
     title: 'Bagikan English Fun',
     hint: 'Kirim tautannya ke teman yang juga sedang belajar bahasa Inggris.',
-    text: 'Saya berlatih membaca dan menulis bahasa Inggris dengan English Fun. Coba gratis:',
+    text: 'Saya berlatih membaca dan menulis bahasa Inggris dengan English Fun. Gratis:',
     link: 'Tautan',
     copy: 'Salin tautan',
     copied: 'Tersalin',

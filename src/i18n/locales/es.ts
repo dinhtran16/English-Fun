@@ -49,7 +49,7 @@ const es: Messages = {
     button: 'Compartir',
     title: 'Compartir English Fun',
     hint: 'Envía el enlace a amigos que también aprenden inglés.',
-    text: 'Practico lectura y escritura en inglés con English Fun. Pruébalo gratis:',
+    text: 'Practico lectura y escritura en inglés con English Fun. Es gratis:',
     link: 'Enlace',
     copy: 'Copiar enlace',
     copied: 'Copiado',

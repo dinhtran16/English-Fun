@@ -36,7 +36,7 @@ const vi: Messages = {
     button: 'Chia sẻ',
     title: 'Chia sẻ English Fun',
     hint: 'Gửi link cho bạn bè cũng đang học tiếng Anh.',
-    text: 'Mình đang luyện đọc và viết tiếng Anh với English Fun. Dùng thử miễn phí:',
+    text: 'Mình đang luyện đọc và viết tiếng Anh với English Fun. Hoàn toàn miễn phí:',
     link: 'Link',
     copy: 'Sao chép link',
     copied: 'Đã sao chép',
