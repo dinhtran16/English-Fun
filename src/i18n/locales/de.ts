@@ -141,6 +141,8 @@ const de: Messages = {
     targets: 'Diese Wörter verwenden',
     usedCount: (used, total) => `${used}/${total} verwendet`,
     emptyBank: 'Deine Liste ist leer. Speichere beim Lesen neue Wörter, dann kommen sie in spätere Übungen.',
+    smallBank: (n, min) =>
+      `Du hast ${n} Wörter gespeichert. Ab ${min} Wörtern kommen einige davon in die Übungen.`,
     step1: 'Übersetze den Text ins Englische',
     step2: 'Schreibe 2-3 weitere Sätze mit den fehlenden Wörtern',
     optional: '(optional)',

@@ -139,6 +139,8 @@ const zh: Messages = {
     targets: '需要使用的单词',
     usedCount: (used, total) => `已使用 ${used}/${total}`,
     emptyBank: '生词本还是空的。阅读时保存单词，之后的写作练习就会用到它们。',
+    smallBank: (n, min) =>
+      `生词本里有 ${n} 个词。达到 ${min} 个后，练习会用到其中几个。`,
     step1: '把这段文字翻译成英文',
     step2: '用还没用到的单词再写 2-3 句',
     optional: '（可选）',

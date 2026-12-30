@@ -10,6 +10,9 @@ export interface WritingExercise {
 /** Few enough bank words that the passage still reads naturally; the AI adds 2-3 new words too. */
 const MAX_TARGETS = 3
 
+/** Below this many saved words, exercises don't ask the learner to use words from their bank. */
+export const MIN_BANK_FOR_TARGETS = 15
+
 /** True if `text` contains `word` or a simple inflection of it (plural, -ed, -ing...). */
 export function containsWord(text: string, word: string): boolean {
   if (word.length <= 3) return new RegExp(`\\b${escape(word)}s?\\b`, 'i').test(text)
@@ -75,12 +78,13 @@ function rankWords(words: VocabWord[]): VocabWord[] {
   )
 }
 
-/** Up to three words to practise: words already in `preferred` first, then same topic, then the rest. */
+/** Up to three words to practise (none while the bank is small): words already in `preferred` first, then same topic, then the rest. */
 export function pickTargets(
   bank: VocabWord[],
   topicId: string,
   preferred: VocabWord[] = [],
 ): VocabWord[] {
+  if (bank.length < MIN_BANK_FOR_TARGETS) return []
   const others = rankWords(bank).filter((w) => !preferred.includes(w))
   const sameTopic = others.filter((w) => w.topicId === topicId)
   const rest = others.filter((w) => w.topicId !== topicId)

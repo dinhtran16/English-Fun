@@ -159,6 +159,8 @@ const vi: Messages = {
     targets: 'Từ cần dùng',
     usedCount: (used, total) => `Đã dùng ${used}/${total}`,
     emptyBank: 'Kho từ đang trống. Luyện Đọc để lưu từ mới, các bài viết sau sẽ lồng chúng vào.',
+    smallBank: (n, min) =>
+      `Kho từ có ${n} từ. Khi đủ ${min} từ, bài viết sẽ lồng vài từ trong kho để bạn luyện.`,
     step1: 'Dịch đoạn văn sang tiếng Anh',
     step2: 'Viết thêm 2-3 câu dùng các từ còn thiếu',
     optional: '(không bắt buộc)',

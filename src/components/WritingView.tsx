@@ -9,6 +9,7 @@ import {
   isNewWordToken,
   knownMeaning,
   overlapScore,
+  MIN_BANK_FOR_TARGETS,
   pickTargets,
   type WritingExercise,
 } from '../exercise'
@@ -103,7 +104,7 @@ export function WritingView({ topic, vocab, settings, onChangeTopic }: Props) {
 
   const topicName = t.topics[topic.id] ?? topic.name
   if (!exercise) {
-    return <LoadingPassage text={t.writing.loading(topicName, vocab.words.length > 0)} />
+    return <LoadingPassage text={t.writing.loading(topicName, vocab.words.length >= MIN_BANK_FOR_TARGETS)} />
   }
 
   const { passage, targets } = exercise
@@ -167,7 +168,9 @@ export function WritingView({ topic, vocab, settings, onChangeTopic }: Props) {
           </div>
           {targets.length === 0 ? (
             <p className="small muted" style={{ marginTop: 6 }}>
-              {t.writing.emptyBank}
+              {vocab.words.length === 0
+                ? t.writing.emptyBank
+                : t.writing.smallBank(vocab.words.length, MIN_BANK_FOR_TARGETS)}
             </p>
           ) : (
             <ul className="chips">

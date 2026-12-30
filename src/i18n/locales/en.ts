@@ -164,6 +164,8 @@ const en = {
     targets: 'Words to use',
     usedCount: (used: number, total: number) => `Used ${used}/${total}`,
     emptyBank: 'Your word bank is empty. Save new words while reading, and later exercises will include them.',
+    smallBank: (n: number, min: number) =>
+      `You have ${n} saved words. Once you have ${min}, exercises will ask you to use a few of them.`,
     step1: 'Translate the passage into English',
     step2: 'Write 2-3 more sentences with the words you haven’t used',
     optional: '(optional)',
