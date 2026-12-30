@@ -1,6 +1,6 @@
 import { Check, Loader2, RefreshCw, Send } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { celebrate } from '../mascot'
+import { praise } from '../mascot'
 import { logExercise } from '../activity'
 import { AiUnavailable, fallbackNotice, generatePassage, gradeTranslation, type Feedback } from '../ai'
 import {
@@ -20,6 +20,7 @@ import { NewWords } from './NewWords'
 import { PassageText } from './PassageText'
 import { TopicIcon } from './icons'
 import { LoadingPassage, SourceTag } from './ReadingView'
+import { TopicSwitch } from './TopicSwitch'
 import { usePendingWords } from './usePendingWords'
 import { WordPanel } from './WordPanel'
 
@@ -27,6 +28,7 @@ interface Props {
   topic: Topic
   vocab: VocabStore
   settings: PracticeSettings
+  onChangeTopic: (topic: Topic) => void
 }
 
 /** Asks the AI for a passage built around the learner's words; falls back to built-in passages. */
@@ -47,7 +49,7 @@ async function makeExercise(
   }
 }
 
-export function WritingView({ topic, vocab, settings }: Props) {
+export function WritingView({ topic, vocab, settings, onChangeTopic }: Props) {
   const { t } = useI18n()
   const translationOf = useTranslationOf()
   const [exercise, setExercise] = useDraft<WritingExercise | null>('writing:exercise', null)
@@ -57,6 +59,14 @@ export function WritingView({ topic, vocab, settings }: Props) {
   const [checked, setChecked] = useDraft('writing:checked', false)
   const [feedback, setFeedback] = useDraft<Feedback | null>('writing:feedback', null)
   const started = useRef(exercise !== null)
+  /** False once the learner has moved to another topic, so late feedback isn't praised there. */
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const [grading, setGrading] = useState(false)
   const [gradeError, setGradeError] = useState('')
   const { pending, setPending, addPending } = usePendingWords(`${topic.id}:writing`, (w) =>
@@ -106,13 +116,19 @@ export function WritingView({ topic, vocab, settings }: Props) {
     setChecked(true)
     logExercise(`writing:${passage.id}`)
     if (usedWords.length) vocab.markPracticed(usedWords)
-    if (!settings.aiEnabled) return
+    if (!settings.aiEnabled) {
+      // Without the AI only a close match says anything about quality: a low one can be a good translation too.
+      praise(overlapScore(translation, passage.en) >= 80 ? 'great' : 'done')
+      return
+    }
     setGrading(true)
     setGradeError('')
     try {
       const answer = ownSentences.trim() ? `${translation}\n\n${ownSentences}` : translation
-      setFeedback(await gradeTranslation(passage, source, answer, targets, settings.lang))
-      celebrate()
+      const result = await gradeTranslation(passage, source, answer, targets, settings.lang)
+      if (!mounted.current) return
+      setFeedback(result)
+      praise(result.score >= 8 ? 'great' : result.score < 5 ? 'effort' : 'done')
     } catch (err) {
       setGradeError((err instanceof AiUnavailable && t.aiErrors[err.code]) || t.writing.gradeFailed)
     } finally {
@@ -131,9 +147,12 @@ export function WritingView({ topic, vocab, settings }: Props) {
             </div>
             <h1>{passage.title}</h1>
           </div>
-          <button onClick={next}>
-            <RefreshCw size={16} /> {t.writing.another}
-          </button>
+          <div className="row">
+            <button onClick={next}>
+              <RefreshCw size={16} /> {t.writing.another}
+            </button>
+            <TopicSwitch topic={topic} onPick={onChangeTopic} />
+          </div>
         </div>
         {notice && <div className="callout warn">{notice}</div>}
 

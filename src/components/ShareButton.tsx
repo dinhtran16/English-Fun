@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Check, Link2, Mail, MessageCircle, MoreHorizontal, Send, Share2 } from 'lucide-react'
 import { useI18n } from '../i18n'
+import { useDismiss } from './useDismiss'
 import { shareTargets, type ShareTarget } from '../share'
 
 /** Phones and tablets: the system share sheet is what people expect there. */
@@ -23,19 +24,7 @@ export function ShareButton() {
   const url = `${window.location.origin}/`
   const text = t.share.text
 
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  useDismiss(box, open, useCallback(() => setOpen(false), []))
 
   const nativeShare = () => navigator.share({ title: 'English Fun', text, url }).catch(() => {})
 

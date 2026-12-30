@@ -87,7 +87,29 @@ const zh: Messages = {
       '读一点，写一点，多笑一点。',
     ],
   },
-  practice: { aiBadge: 'AI', builtinBadge: '内置', aiFailed: 'AI 出了点问题。', usingBuiltin: '改用内置文章。' },
+  praise: {
+    great: [
+      '太棒了！这次完成得非常好。',
+      '哇，真厉害！我为你骄傲。',
+      '非常出色！你今天的英语闪闪发光。',
+    ],
+    done: [
+      '做得好，又完成了一项练习！',
+      '真不错！每练一次，你都在进步。',
+      '完成啦！要不要再来一个？',
+    ],
+    effort: [
+      '这次挺难的，你还是坚持做完了，真棒！',
+      '每个错误都是一次学习。继续加油！',
+      '你很努力！下一次会更轻松的。',
+    ],
+    reading: [
+      '读得真好！又读完一篇。',
+      '读完啦！有没有保存新单词？',
+      '真棒！每天读一点，进步看得见。',
+    ],
+  },
+  practice: { changeTopic: '换话题', aiBadge: 'AI', builtinBadge: '内置', aiFailed: 'AI 出了点问题。', usingBuiltin: '改用内置文章。' },
   newWords: {
     title: '本文新词',
     hintReading: '已在文中高亮。把想学的词加入生词本。',
@@ -100,6 +122,7 @@ const zh: Messages = {
     loading: (topic, level) => `正在生成关于“${topic}”的新文章 · 水平 ${level}`,
     listen: '朗读',
     listenAll: '朗读整篇文章',
+    finish: '读完了',
     another: '换一篇',
     legendKnown: '已在生词本中',
     legendHint: '点击单词或把它拖到右侧面板即可查看释义',

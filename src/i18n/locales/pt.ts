@@ -88,7 +88,29 @@ const pt: Messages = {
       'Leia um pouco, escreva um pouco, sorria muito.',
     ],
   },
-  practice: { aiBadge: 'IA', builtinBadge: 'Pronto', aiFailed: 'A IA teve um problema.', usingBuiltin: 'Usando um texto pronto.' },
+  praise: {
+    great: [
+      'Trabalho excelente! Você foi muito bem.',
+      'Uau, você arrasou! Que orgulho.',
+      'Excelente! Seu inglês está brilhando hoje.',
+    ],
+    done: [
+      'Muito bem, mais um exercício concluído!',
+      'Bom trabalho! Você melhora a cada exercício.',
+      'Você conseguiu! Vamos ao próximo?',
+    ],
+    effort: [
+      'Esse era difícil e você foi até o fim. Parabéns!',
+      'Cada erro aqui é uma lição aprendida. Continue!',
+      'Belo esforço! O próximo vai parecer mais fácil.',
+    ],
+    reading: [
+      'Ótima leitura! Mais um texto concluído.',
+      'Terminou! Você salvou alguma palavra nova?',
+      'Que bom! Ler um pouco por dia faz diferença.',
+    ],
+  },
+  practice: { changeTopic: 'Mudar tema', aiBadge: 'IA', builtinBadge: 'Pronto', aiFailed: 'A IA teve um problema.', usingBuiltin: 'Usando um texto pronto.' },
   newWords: {
     title: 'Palavras novas neste texto',
     hintReading: 'Destacadas no texto. Adicione à sua lista as que quiser aprender.',
@@ -101,6 +123,7 @@ const pt: Messages = {
     loading: (topic, level) => `Criando um texto novo sobre ${topic.toLowerCase()} · nível ${level}`,
     listen: 'Ouvir',
     listenAll: 'Ouvir o texto inteiro',
+    finish: 'Terminei de ler',
     another: 'Outro texto',
     legendKnown: 'Já está na sua lista',
     legendHint: 'Toque ou arraste uma palavra para o painel para ver o significado',
