@@ -1,9 +1,10 @@
-import { Eye, EyeOff, Loader2, RefreshCw, Sparkles, Volume2 } from 'lucide-react'
+import { Check, Eye, EyeOff, Loader2, RefreshCw, Sparkles, Volume2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { logExercise } from '../activity'
 import { fallbackNotice, generatePassage } from '../ai'
 import { randomPassage } from '../data/passages'
 import { useDraft } from '../persist'
+import { praise } from '../mascot'
 import { speak } from '../dictionary'
 import { useI18n, useTranslationOf } from '../i18n'
 import { isNewWordToken, knownMeaning } from '../exercise'
@@ -12,6 +13,7 @@ import type { Passage, PracticeSettings, Topic } from '../types'
 import { TopicIcon } from './icons'
 import { NewWords } from './NewWords'
 import { PassageText } from './PassageText'
+import { TopicSwitch } from './TopicSwitch'
 import { usePendingWords } from './usePendingWords'
 import { WordPanel } from './WordPanel'
 
@@ -19,6 +21,7 @@ interface Props {
   topic: Topic
   vocab: VocabStore
   settings: PracticeSettings
+  onChangeTopic: (topic: Topic) => void
 }
 
 const builtin = (topicId: string, excludeId?: string): Passage => ({
@@ -26,7 +29,7 @@ const builtin = (topicId: string, excludeId?: string): Passage => ({
   source: 'builtin',
 })
 
-export function ReadingView({ topic, vocab, settings }: Props) {
+export function ReadingView({ topic, vocab, settings, onChangeTopic }: Props) {
   const { t } = useI18n()
   const translationOf = useTranslationOf()
   const [passage, setPassage] = useDraft<Passage | null>('reading:passage', () =>
@@ -36,6 +39,7 @@ export function ReadingView({ topic, vocab, settings }: Props) {
   const [translating, setTranslating] = useDraft('reading:translating', false)
   const [translation, setTranslation] = useDraft('reading:translation', '')
   const [showRef, setShowRef] = useDraft('reading:showRef', false)
+  const [finished, setFinished] = useDraft('reading:finished', false)
   const started = useRef(passage !== null)
   const { pending, setPending, addPending } = usePendingWords(`${topic.id}:reading`, (w) =>
     knownMeaning(w, passage?.newWords, vocab.words),
@@ -47,6 +51,7 @@ export function ReadingView({ topic, vocab, settings }: Props) {
     async (excludeId?: string) => {
       setTranslation('')
       setShowRef(false)
+      setFinished(false)
       setNotice('')
       if (!settings.aiEnabled) {
         setPassage(builtin(topic.id, excludeId))
@@ -60,7 +65,7 @@ export function ReadingView({ topic, vocab, settings }: Props) {
         setPassage(builtin(topic.id, excludeId))
       }
     },
-    [settings.aiEnabled, settings.level, settings.lang, topic, t, bank, setPassage, setShowRef, setTranslation],
+    [settings.aiEnabled, settings.level, settings.lang, topic, t, bank, setPassage, setShowRef, setTranslation, setFinished],
   )
 
   // Generate the first passage once, unless one was restored from a draft.
@@ -88,6 +93,11 @@ export function ReadingView({ topic, vocab, settings }: Props) {
 
   const newWords = passage.newWords ?? []
 
+  const finish = () => {
+    setFinished(true)
+    praise('reading')
+  }
+
   return (
     <div className="split">
       <section className="main">
@@ -106,6 +116,7 @@ export function ReadingView({ topic, vocab, settings }: Props) {
             <button onClick={() => load(passage.id)}>
               <RefreshCw size={16} /> {t.reading.another}
             </button>
+            <TopicSwitch topic={topic} onPick={onChangeTopic} />
           </div>
         </div>
         {notice && <div className="callout warn">{notice}</div>}
@@ -170,6 +181,12 @@ export function ReadingView({ topic, vocab, settings }: Props) {
               <p>{translationOf(passage)}</p>
             </div>
           )}
+        </div>
+
+        <div className="toolbar">
+          <button className="primary lg" onClick={finish} disabled={finished}>
+            <Check size={18} /> {t.reading.finish}
+          </button>
         </div>
       </section>
 

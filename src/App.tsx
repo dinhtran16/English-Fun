@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, Dices, Library, LogIn, LogOut, PenLine, Sh
 import { AuthScreen } from './components/AuthScreen'
 import { LanguagePicker, LanguageSelect } from './components/LanguagePicker'
 import { Mascot } from './components/Mascot'
+import { MascotCompanion } from './components/MascotCompanion'
 import { celebrate } from './mascot'
 import { GoogleLogo, LogoMark, TopicIcon } from './components/icons'
 import { ReadingView } from './components/ReadingView'
@@ -188,14 +189,21 @@ export default function App() {
     )
   }
 
-  const start = (skill: Skill) => {
-    if (!topic) return
+  const start = (skill: Skill, choice: Topic | null = topic) => {
+    if (!choice) return
     // "Random" picks a real topic now, a different one from the last exercise when it can.
-    const picked = topic.id === RANDOM_TOPIC.id ? randomTopic(session?.topic.id) : topic
+    const picked = choice.id === RANDOM_TOPIC.id ? randomTopic(session?.topic.id) : choice
     // The word list stays while the topic and skill stay the same (see usePendingWords).
     clearDrafts([PENDING_KEY])
     setSession({ topic: picked, skill, key: Date.now() })
     setScreen({ name: 'practice' })
+  }
+
+  /** From the exercise itself: same skill, another topic, which the home screen then shows as chosen. */
+  const changeTopic = (choice: Topic) => {
+    if (!session) return
+    setTopic(choice)
+    start(session.skill, choice)
   }
 
   const toReview = vocab.words.filter((w) => !w.reviewCount || w.lastResult === 'wrong').length
@@ -376,9 +384,9 @@ export default function App() {
         {session && (
           <div hidden={screen.name !== 'practice'}>
             {session.skill === 'reading' ? (
-              <ReadingView key={session.key} topic={session.topic} vocab={vocab} settings={settings} />
+              <ReadingView key={session.key} topic={session.topic} vocab={vocab} settings={settings} onChangeTopic={changeTopic} />
             ) : (
-              <WritingView key={session.key} topic={session.topic} vocab={vocab} settings={settings} />
+              <WritingView key={session.key} topic={session.topic} vocab={vocab} settings={settings} onChangeTopic={changeTopic} />
             )}
           </div>
         )}
@@ -386,7 +394,10 @@ export default function App() {
         {screen.name === 'vocab' && <VocabView vocab={vocab} />}
       </main>
       {screen.name !== 'home' && (
-        <Mascot variant="corner" topicId={screen.name === 'practice' ? session?.topic.id : null} label="" />
+        <MascotCompanion
+          topicId={screen.name === 'practice' ? session?.topic.id : null}
+          scope={screen.name === 'practice' ? `practice:${session?.key}` : screen.name}
+        />
       )}
     </div>
   )

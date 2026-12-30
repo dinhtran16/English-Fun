@@ -100,7 +100,30 @@ const vi: Messages = {
       'Đọc một chút, viết một chút, vui thật nhiều.',
     ],
   },
+  praise: {
+    great: [
+      'Xuất sắc! Bài này bạn làm tốt lắm.',
+      'Tuyệt vời, bạn làm mình tự hào quá!',
+      'Giỏi quá! Hôm nay tiếng Anh của bạn tỏa sáng.',
+    ],
+    done: [
+      'Hoàn thành thêm một bài rồi, giỏi lắm!',
+      'Làm tốt lắm! Mỗi bài bạn lại tiến bộ thêm một chút.',
+      'Xong rồi! Mình làm tiếp bài nữa nhé?',
+    ],
+    effort: [
+      'Bài này khó mà bạn vẫn làm đến cùng, đáng khen lắm!',
+      'Mỗi lỗi sai là một điều vừa học được. Cố lên nhé!',
+      'Bạn đã rất cố gắng! Bài sau sẽ dễ hơn thôi.',
+    ],
+    reading: [
+      'Đọc giỏi lắm! Lại thêm một bài nữa rồi.',
+      'Đọc xong rồi! Bạn đã lưu từ mới nào chưa?',
+      'Tuyệt! Mỗi ngày đọc một chút là tiến bộ lắm đấy.',
+    ],
+  },
   practice: {
+    changeTopic: 'Đổi chủ đề',
     aiBadge: 'AI tạo',
     builtinBadge: 'Bài có sẵn',
     aiFailed: 'AI gặp lỗi.',
@@ -118,6 +141,7 @@ const vi: Messages = {
     loading: (topic, level) => `Đang tạo đoạn văn mới về ${topic.toLowerCase()} · trình độ ${level}`,
     listen: 'Nghe',
     listenAll: 'Nghe cả đoạn',
+    finish: 'Đọc xong',
     another: 'Đoạn khác',
     legendKnown: 'Đã có trong kho',
     legendHint: 'Bấm hoặc kéo một từ sang bảng bên cạnh để tra nghĩa',

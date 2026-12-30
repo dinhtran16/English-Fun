@@ -8,6 +8,22 @@ export function onCelebrate(fn: () => void) {
   return () => window.removeEventListener(EVENT, fn)
 }
 
+/** How the exercise went, which picks what the mascot says (`praise` in the locale files). */
+export type PraiseKind = 'great' | 'done' | 'effort' | 'reading'
+const PRAISE_EVENT = 'english-fun:praise'
+
+/** An exercise is finished: the mascot hops and says something encouraging. */
+export function praise(kind: PraiseKind) {
+  window.dispatchEvent(new CustomEvent<PraiseKind>(PRAISE_EVENT, { detail: kind }))
+  celebrate()
+}
+
+export function onPraise(fn: (kind: PraiseKind) => void) {
+  const listener = (e: Event) => fn((e as CustomEvent<PraiseKind>).detail)
+  window.addEventListener(PRAISE_EVENT, listener)
+  return () => window.removeEventListener(PRAISE_EVENT, listener)
+}
+
 /**
  * The mascot's file: the plain owl, or the owl with the topic's item (chef's hat, graduation cap...).
  * Materials named "Accent" take the selected topic's color. Built by scripts/make-mascot.mjs.

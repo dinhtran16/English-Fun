@@ -88,7 +88,29 @@ const id: Messages = {
       'Baca sedikit, tulis sedikit, banyak tersenyum.',
     ],
   },
-  practice: { aiBadge: 'AI', builtinBadge: 'Bawaan', aiFailed: 'AI mengalami masalah.', usingBuiltin: 'Memakai bacaan bawaan.' },
+  praise: {
+    great: [
+      'Luar biasa! Hasilmu bagus sekali.',
+      'Wah, keren! Aku bangga padamu.',
+      'Hebat! Bahasa Inggrismu bersinar hari ini.',
+    ],
+    done: [
+      'Bagus, satu latihan lagi selesai!',
+      'Kerja bagus! Kamu makin mahir di setiap latihan.',
+      'Berhasil! Siap untuk yang berikutnya?',
+    ],
+    effort: [
+      'Tadi itu sulit, tapi kamu menyelesaikannya. Hebat!',
+      'Setiap kesalahan adalah pelajaran. Terus maju!',
+      'Usaha yang bagus! Berikutnya akan terasa lebih mudah.',
+    ],
+    reading: [
+      'Hebat! Satu bacaan lagi selesai.',
+      'Selesai! Sudah menyimpan kata baru?',
+      'Mantap! Membaca sedikit setiap hari ada hasilnya.',
+    ],
+  },
+  practice: { changeTopic: 'Ganti topik', aiBadge: 'AI', builtinBadge: 'Bawaan', aiFailed: 'AI mengalami masalah.', usingBuiltin: 'Memakai bacaan bawaan.' },
   newWords: {
     title: 'Kata baru di teks ini',
     hintReading: 'Ditandai di teks. Tambahkan kata yang ingin kamu pelajari ke daftarmu.',
@@ -101,6 +123,7 @@ const id: Messages = {
     loading: (topic, level) => `Membuat bacaan baru tentang ${topic.toLowerCase()} · tingkat ${level}`,
     listen: 'Dengar',
     listenAll: 'Dengarkan seluruh bacaan',
+    finish: 'Selesai membaca',
     another: 'Bacaan lain',
     legendKnown: 'Sudah ada di daftarmu',
     legendHint: 'Ketuk atau seret kata ke panel untuk melihat artinya',

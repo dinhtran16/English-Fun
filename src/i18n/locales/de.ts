@@ -88,7 +88,29 @@ const de: Messages = {
       'Ein bisschen lesen, ein bisschen schreiben, viel lächeln.',
     ],
   },
-  practice: { aiBadge: 'KI', builtinBadge: 'Fertiger Text', aiFailed: 'Bei der KI ist ein Fehler aufgetreten.', usingBuiltin: 'Wir nehmen einen fertigen Text.' },
+  praise: {
+    great: [
+      'Hervorragend! Das war richtig stark.',
+      'Wow, super gemacht! Ich bin stolz auf dich.',
+      'Ausgezeichnet! Dein Englisch glänzt heute.',
+    ],
+    done: [
+      'Gut gemacht, wieder eine Übung geschafft!',
+      'Schöne Arbeit! Mit jeder Übung wirst du besser.',
+      'Geschafft! Bereit für die nächste?',
+    ],
+    effort: [
+      'Das war schwer, und du hast es durchgezogen. Klasse!',
+      'Aus jedem Fehler lernst du etwas. Weiter so!',
+      'Gut gekämpft! Die nächste Übung fällt dir leichter.',
+    ],
+    reading: [
+      'Toll gelesen! Wieder ein Text geschafft.',
+      'Fertig! Hast du neue Wörter gespeichert?',
+      'Prima! Jeden Tag ein bisschen lesen lohnt sich.',
+    ],
+  },
+  practice: { changeTopic: 'Thema wechseln', aiBadge: 'KI', builtinBadge: 'Fertiger Text', aiFailed: 'Bei der KI ist ein Fehler aufgetreten.', usingBuiltin: 'Wir nehmen einen fertigen Text.' },
   newWords: {
     title: 'Neue Wörter in diesem Text',
     hintReading: 'Im Text hervorgehoben. Füge die Wörter, die du lernen willst, deiner Liste hinzu.',
@@ -101,6 +123,7 @@ const de: Messages = {
     loading: (topic, level) => `Neuer Text zum Thema ${topic} wird erstellt · Niveau ${level}`,
     listen: 'Anhören',
     listenAll: 'Ganzen Text anhören',
+    finish: 'Fertig gelesen',
     another: 'Anderer Text',
     legendKnown: 'Schon in deiner Liste',
     legendHint: 'Tippe auf ein Wort oder ziehe es in die Leiste, um die Bedeutung zu sehen',

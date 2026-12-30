@@ -64,11 +64,17 @@ export function Mascot({ topicId, variant, label }: Props) {
 
   // Celebrate: play the model's "Hop" animation once, or a CSS hop for models without one.
   const hopRef = useRef(() => {})
+  const hopOnLoad = useRef(false)
   useEffect(() => {
     const hop = () => {
       if (reducedMotion()) return
       const el = viewer.current
-      if (el?.loaded && el.availableAnimations.includes('Hop')) {
+      // Not on screen yet (e.g. the corner owl on a phone): hop once the model has loaded.
+      if (!el?.loaded) {
+        hopOnLoad.current = true
+        return
+      }
+      if (el.availableAnimations.includes('Hop')) {
         el.animationName = 'Hop'
         el.play({ repetitions: 1 })
       } else {
@@ -82,7 +88,6 @@ export function Mascot({ topicId, variant, label }: Props) {
 
   // A new topic gets a little hop too, once its model has loaded.
   const shownTopic = useRef(topicId)
-  const hopOnLoad = useRef(false)
   useEffect(() => {
     if (topicId !== shownTopic.current) {
       shownTopic.current = topicId

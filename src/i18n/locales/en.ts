@@ -104,7 +104,31 @@ const en = {
       'Read a little, write a little, smile a lot.',
     ],
   },
+  /** What the mascot says when an exercise is finished: a high score, any finished exercise, a low score, a passage read. */
+  praise: {
+    great: [
+      'Brilliant work! That was really strong.',
+      'Wow, you nailed it! I’m proud of you.',
+      'Excellent! Your English is shining today.',
+    ],
+    done: [
+      'Well done, another exercise finished!',
+      'Nice work! You’re getting better with every one.',
+      'You did it! Ready for the next one?',
+    ],
+    effort: [
+      'That was a tough one, and you saw it through. Well done!',
+      'Every mistake here is a lesson learned. Keep going!',
+      'Good effort! The next one will feel easier.',
+    ],
+    reading: [
+      'Great reading! One more passage behind you.',
+      'Finished! Did you save any new words?',
+      'Lovely! Reading a little each day really pays off.',
+    ],
+  },
   practice: {
+    changeTopic: 'Change topic',
     aiBadge: 'AI',
     builtinBadge: 'Built-in',
     aiFailed: 'The AI ran into a problem.',
@@ -122,6 +146,7 @@ const en = {
     loading: (topic: string, level: string) => `Writing a new passage about ${topic.toLowerCase()} · level ${level}`,
     listen: 'Listen',
     listenAll: 'Listen to the whole passage',
+    finish: 'Done reading',
     another: 'Another passage',
     legendKnown: 'Already in your bank',
     legendHint: 'Tap or drag a word to the panel to see its meaning',

@@ -88,7 +88,29 @@ const ko: Messages = {
       '조금 읽고, 조금 쓰고, 많이 웃어요.',
     ],
   },
-  practice: { aiBadge: 'AI', builtinBadge: '기본 제공', aiFailed: 'AI에 문제가 생겼어요.', usingBuiltin: '기본 제공 글을 사용합니다.' },
+  praise: {
+    great: [
+      '훌륭해요! 정말 잘했어요.',
+      '와, 완벽해요! 제가 다 뿌듯하네요.',
+      '최고예요! 오늘 영어 실력이 빛나요.',
+    ],
+    done: [
+      '잘했어요! 연습 하나를 또 끝냈네요.',
+      '좋아요! 할 때마다 실력이 늘고 있어요.',
+      '해냈어요! 다음 연습도 해 볼까요?',
+    ],
+    effort: [
+      '어려웠는데 끝까지 해냈네요. 대단해요!',
+      '실수 하나하나가 배움이에요. 계속 힘내요!',
+      '정말 애썼어요! 다음엔 더 쉽게 느껴질 거예요.',
+    ],
+    reading: [
+      '잘 읽었어요! 글 하나를 또 끝냈네요.',
+      '다 읽었네요! 새 단어도 저장했나요?',
+      '좋아요! 매일 조금씩 읽으면 실력이 쑥쑥 늘어요.',
+    ],
+  },
+  practice: { changeTopic: '주제 바꾸기', aiBadge: 'AI', builtinBadge: '기본 제공', aiFailed: 'AI에 문제가 생겼어요.', usingBuiltin: '기본 제공 글을 사용합니다.' },
   newWords: {
     title: '이 글의 새 단어',
     hintReading: '글에서 강조 표시되어 있어요. 배우고 싶은 단어를 단어장에 추가하세요.',
@@ -101,6 +123,7 @@ const ko: Messages = {
     loading: (topic, level) => `'${topic}' 주제의 새 글을 만드는 중 · 수준 ${level}`,
     listen: '듣기',
     listenAll: '글 전체 듣기',
+    finish: '다 읽었어요',
     another: '다른 글',
     legendKnown: '단어장에 있는 단어',
     legendHint: '단어를 누르거나 패널로 끌어오면 뜻을 볼 수 있어요',

@@ -285,6 +285,14 @@ button.chip.fresh:hover:not(:disabled) { border-color: var(--accent); color: var
 button.chip.fresh:disabled { cursor: default; opacity: 1; }
 .result { margin-top: 24px; display: grid; gap: 14px; }
 
+/* "Change topic" menu: opens under the exercise's title, as wide as the exercise (components/TopicSwitch.tsx) */
+.practice-head { position: relative; }
+.topic-menu { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 8; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; box-shadow: var(--shadow-lg); }
+.topic-menu button { justify-content: flex-start; gap: 8px; min-height: 40px; padding: 4px 12px; text-align: left; border-color: var(--border); color: var(--text); box-shadow: none; }
+.topic-menu button:hover:not(:disabled) { border-color: var(--accent); }
+.topic-menu button[aria-current] { opacity: 1; background: var(--surface-2); }
+.topic-menu button[aria-current] > svg:last-child { margin-left: auto; }
+
 /* Side panel */
 .panel { position: sticky; top: 80px; padding: 16px; max-height: calc(100vh - 100px); overflow: auto; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
@@ -480,7 +488,25 @@ button.flashcard.flipped:hover:not(:disabled) { background: var(--accent-soft); 
   50% { transform: translateY(-22px); }
   75% { transform: translateY(2px) scale(1.03, 0.97); }
 }
-@media (max-width: 1240px) { .mascot-corner { display: none; } }
+/* What the owl says when an exercise is finished (components/MascotCompanion.tsx) */
+.speech {
+  position: fixed; right: 20px; bottom: 126px; z-index: 6; max-width: 250px; min-height: 0; padding: 12px 16px; text-align: left; line-height: 1.45;
+  font-weight: 600; color: var(--text); background: var(--surface); border: 2px solid var(--tone, var(--accent)); border-radius: 16px; box-shadow: var(--shadow-lg);
+  animation: speech-in 0.3s ease-out;
+}
+.speech::after {
+  content: ''; position: absolute; right: 42px; bottom: -8px; width: 12px; height: 12px; background: inherit; transform: rotate(45deg);
+  border: solid var(--tone, var(--accent)); border-width: 0 2px 2px 0;
+}
+@keyframes speech-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+/* Smaller screens have no room for the owl all the time: it only drops by to speak. */
+@media (max-width: 1240px) { .companion:not(.talking) .mascot-corner { display: none; } }
+@media (max-width: 600px) {
+  .mascot-corner { right: 8px; width: 96px; height: 96px; }
+  .speech { right: 112px; bottom: 36px; }
+  .speech::after { right: -8px; bottom: 20px; border-width: 2px 2px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .speech { animation: none; } }
 @media (max-width: 600px) {
   .home-hero { padding: 14px 0 14px 16px; }
   .mascot-hero { width: 130px; height: 130px; margin: -8px 0; }
