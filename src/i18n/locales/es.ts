@@ -141,6 +141,8 @@ const es: Messages = {
     targets: 'Palabras que usar',
     usedCount: (used, total) => `Usadas ${used}/${total}`,
     emptyBank: 'Tu lista está vacía. Guarda palabras al leer y los próximos ejercicios las incluirán.',
+    smallBank: (n, min) =>
+      `Tienes ${n} palabras guardadas. Cuando tengas ${min}, los ejercicios incluirán algunas.`,
     step1: 'Traduce el texto al inglés',
     step2: 'Escribe 2-3 frases más con las palabras que faltan',
     optional: '(opcional)',

@@ -141,6 +141,8 @@ const ja: Messages = {
     targets: '使う単語',
     usedCount: (used, total) => `使用 ${used}/${total}`,
     emptyBank: '単語帳はまだ空です。リーディングで単語を保存すると、次の課題に入ります。',
+    smallBank: (n, min) =>
+      `単語帳に${n}語あります。${min}語になると、課題にそのうちいくつかが入ります。`,
     step1: '文章を英語に翻訳しましょう',
     step2: 'まだ使っていない単語で、あと2〜3文書きましょう',
     optional: '（任意）',

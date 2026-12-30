@@ -141,6 +141,8 @@ const pt: Messages = {
     targets: 'Palavras para usar',
     usedCount: (used, total) => `Usadas ${used}/${total}`,
     emptyBank: 'Sua lista está vazia. Salve palavras durante a leitura e os próximos exercícios vão incluí-las.',
+    smallBank: (n, min) =>
+      `Você tem ${n} palavras salvas. Quando tiver ${min}, os exercícios vão incluir algumas.`,
     step1: 'Traduza o texto para o inglês',
     step2: 'Escreva mais 2-3 frases com as palavras que faltam',
     optional: '(opcional)',

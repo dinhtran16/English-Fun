@@ -141,6 +141,8 @@ const id: Messages = {
     targets: 'Kata yang harus dipakai',
     usedCount: (used, total) => `Terpakai ${used}/${total}`,
     emptyBank: 'Daftar kosakatamu masih kosong. Simpan kata saat membaca, nanti latihan berikutnya akan memakainya.',
+    smallBank: (n, min) =>
+      `Kamu punya ${n} kata tersimpan. Setelah ada ${min} kata, latihan akan memakai beberapa di antaranya.`,
     step1: 'Terjemahkan bacaan ke bahasa Inggris',
     step2: 'Tulis 2-3 kalimat lagi dengan kata yang belum dipakai',
     optional: '(opsional)',

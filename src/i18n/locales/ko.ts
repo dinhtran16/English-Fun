@@ -141,6 +141,8 @@ const ko: Messages = {
     targets: '사용할 단어',
     usedCount: (used, total) => `사용 ${used}/${total}`,
     emptyBank: '단어장이 비어 있어요. 읽기에서 단어를 저장하면 다음 연습에 들어갑니다.',
+    smallBank: (n, min) =>
+      `단어장에 ${n}개 단어가 있어요. ${min}개가 되면 연습에 몇 개가 들어갑니다.`,
     step1: '글을 영어로 번역하세요',
     step2: '아직 쓰지 않은 단어로 2~3문장을 더 써 보세요',
     optional: '(선택)',

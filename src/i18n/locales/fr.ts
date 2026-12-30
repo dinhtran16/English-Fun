@@ -141,6 +141,8 @@ const fr: Messages = {
     targets: 'Mots à utiliser',
     usedCount: (used, total) => `Utilisés ${used}/${total}`,
     emptyBank: 'Votre liste est vide. Enregistrez des mots en lisant, les prochains exercices les reprendront.',
+    smallBank: (n, min) =>
+      `Vous avez ${n} mots enregistrés. À partir de ${min}, les exercices en reprendront quelques-uns.`,
     step1: 'Traduisez le texte en anglais',
     step2: 'Écrivez 2-3 phrases de plus avec les mots manquants',
     optional: '(facultatif)',
